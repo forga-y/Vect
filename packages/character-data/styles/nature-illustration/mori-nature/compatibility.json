@@ -1,0 +1,42 @@
+{
+  "faces": ["elfSlender", "classicOval", "friendlyRound", "jadeOval"],
+  "hairs": [
+    "moriForestWaves",
+    "moriTwinBraids",
+    "moriElfHalfUp",
+    "moriFluffyBob",
+    "sideBraided",
+    "wavyCurtain"
+  ],
+  "eyes": ["moriGentleFawn", "gentleSmile", "almondLuminous", "sereneClear", "softDusk"],
+  "brows": ["naturalArc", "softTilt", "willowLeaf", "straightCalm"],
+  "noses": ["delicateTip", "minimalCurve", "buttonDot", "softBridge"],
+  "mouths": ["moriSoftSmile", "gentleSmile", "warmBean", "catSmile"],
+  "cheeks": ["moriFreckleWarm", "freckles", "warmGlow", "rosy", "none"],
+  "clothings": [
+    "moriTieredDress",
+    "moriLinenCardigan",
+    "moriElfCapelet",
+    "moriBotanicalOveralls"
+  ],
+  "shoes": ["maryJaneFlats", "clothFlats", "boots", "bareMinimal"],
+  "accessories": [
+    "antlerFlowerCrown",
+    "leafWreath",
+    "herbBasket",
+    "roundWire",
+    "beret",
+    "silkRibbon",
+    "floralHairClip",
+    "camera"
+  ],
+  "incompatiblePairs": [
+    {
+      "sourceSlot": "hair",
+      "sourceId": "moriFluffyBob",
+      "targetSlot": "accessories",
+      "targetIds": ["beret"],
+      "reason": "空气蘑菇短发顶蓬度较高，避免与贝雷帽叠穿挤压"
+    }
+  ]
+}

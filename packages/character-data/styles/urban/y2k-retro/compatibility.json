@@ -1,0 +1,41 @@
+{
+  "faces": ["sculptedJaw", "melonOval", "classicOval", "softSquare"],
+  "hairs": [
+    "y2kSpikySpaceBuns",
+    "y2kButterflyClipLong",
+    "y2kChunkyHighlightBob",
+    "y2kFrostedSpikes",
+    "wolfMullet",
+    "twinBuns"
+  ],
+  "eyes": ["y2kSirenWing", "sideGlance", "wink", "almondLuminous", "animeSharpCool"],
+  "brows": ["y2kHighArch", "raisedCurious", "softTilt", "straightCalm"],
+  "noses": ["minimalCurve", "notionHook", "straightLine", "buttonDot"],
+  "mouths": ["y2kGlossPout", "smirk", "catSmile", "wideGrin"],
+  "cheeks": ["none", "warmGlow", "rosy", "freckles"],
+  "clothings": [
+    "y2kBabyTeeCargo",
+    "y2kCroppedZipPleated",
+    "y2kHalterDenim",
+    "y2kTracksuitSet"
+  ],
+  "shoes": ["platformBoots", "canvasSneakers", "whiteSneakers", "boots"],
+  "accessories": [
+    "cyberWrapShades",
+    "starHairClips",
+    "starChoker",
+    "flipPhone",
+    "metallicMiniBag",
+    "tintedSun",
+    "headphones"
+  ],
+  "incompatiblePairs": [
+    {
+      "sourceSlot": "hair",
+      "sourceId": "y2kSpikySpaceBuns",
+      "targetSlot": "accessories",
+      "targetIds": ["headphones"],
+      "reason": "鸡毛双丸子头与头戴式耳机耳罩位置冲突"
+    }
+  ]
+}

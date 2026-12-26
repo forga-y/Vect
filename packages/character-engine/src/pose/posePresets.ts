@@ -1,0 +1,227 @@
+import type { PoseId, PosePresetSpec } from '../types';
+
+/**
+ * 声明式内置骨骼姿态预设池（数据与运动学求解器解耦）
+ * 扩展准则：新增任意站姿、仪态或手持动作，只需向 PoseRegistry 注册新的 PosePresetSpec，
+ * 无需在 kinematics.ts 中编写硬编码 switch/if 分支。
+ */
+export const BUILTIN_POSE_PRESETS: PosePresetSpec[] = [
+  {
+    id: 'standingCalm',
+    label: '自然立姿',
+    description: '均衡中轴站姿，适合品牌立绘与标准设定',
+    pelvisShiftX: 0,
+    pelvisTilt: 0,
+    baseSpineLean: 0,
+    shoulderTiltOffset: 0,
+    armL: { upper: 15, fore: 10, z: 'behind', gesture: 'relaxed', spreadWeight: 1 },
+    armR: { upper: 15, fore: 10, z: 'behind', gesture: 'relaxed', spreadWeight: 1 },
+    legL: { ankleOffsetX: -14, liftY: 0, footAngle: 0 },
+    legR: { ankleOffsetX: 14, liftY: 0, footAngle: 0 },
+    propHand: 'left',
+    propMode: 'handheld',
+    customGestureTarget: 'both',
+  },
+  {
+    id: 'handOnHip',
+    label: '单手叉腰',
+    description: '髋部重心微倾，展现自信从容体态',
+    pelvisShiftX: 3,
+    pelvisTilt: -4,
+    baseSpineLean: -3,
+    shoulderTiltOffset: 2,
+    armL: { upper: 36, fore: -44, z: 'front', gesture: 'fist', spreadWeight: 0.2 },
+    armR: { upper: 16, fore: 10, z: 'behind', gesture: 'relaxed', spreadWeight: 1 },
+    legL: { ankleOffsetX: -19, liftY: 0, footAngle: 0 },
+    legR: { ankleOffsetX: 12, liftY: 0, footAngle: 0 },
+    propHand: 'right',
+    propMode: 'handheld',
+    handBiasL: 20,
+    customGestureTarget: 'right',
+  },
+  {
+    id: 'crossedArms',
+    label: '双臂环抱',
+    description: '双臂自然交叠胸前，凸显理性专业气场',
+    pelvisShiftX: -1,
+    pelvisTilt: 2,
+    baseSpineLean: -1,
+    shoulderTiltOffset: 1,
+    forearmShoulderScaled: true,
+    armL: { upper: 14, fore: -96, z: 'front', gesture: 'relaxed', spreadWeight: 0 },
+    armR: { upper: 14, fore: -102, z: 'front', gesture: 'pocketTucked', spreadWeight: 0 },
+    legL: { ankleOffsetX: -14, liftY: 0, footAngle: 0 },
+    legR: { ankleOffsetX: 14, liftY: 0, footAngle: 0 },
+    propHand: 'left',
+    propMode: 'crookHang',
+    handBiasL: 18,
+    customGestureTarget: 'left',
+  },
+  {
+    id: 'walkingStride',
+    label: '迈步前行',
+    description: '脊柱微倾与屈膝步态，适合动态穿搭展示',
+    pelvisShiftX: 1,
+    pelvisTilt: 2,
+    baseSpineLean: 2.5,
+    shoulderTiltOffset: -2,
+    armL: { upper: 18, fore: 10, z: 'behind', gesture: 'relaxed', spreadWeight: 0.8 },
+    armR: { upper: 15, fore: 24, z: 'behind', gesture: 'relaxed', spreadWeight: 0.8 },
+    legL: { ankleOffsetX: -14, liftY: 0, footAngle: -2 },
+    legR: { ankleOffsetX: 16, liftY: 2.4, footAngle: 7 },
+    propHand: 'left',
+    propMode: 'handheld',
+    customGestureTarget: 'both',
+  },
+  {
+    id: 'pocketRelaxed',
+    label: '插兜松弛',
+    description: '单手自然插兜、重心微偏，松弛感十足',
+    pelvisShiftX: -3,
+    pelvisTilt: 4,
+    baseSpineLean: 2,
+    shoulderTiltOffset: -2,
+    armL: { upper: 15, fore: 10, z: 'behind', gesture: 'relaxed', spreadWeight: 1 },
+    armR: {
+      upper: 16,
+      fore: -24,
+      z: 'front',
+      gesture: 'pocketTucked',
+      spreadWeight: 0,
+      wristTarget: 'pocket',
+    },
+    legL: { ankleOffsetX: -11, liftY: 0, footAngle: 0 },
+    legR: { ankleOffsetX: 18, liftY: 0, footAngle: 0 },
+    propHand: 'left',
+    propMode: 'handheld',
+    customGestureTarget: 'left',
+  },
+  {
+    id: 'friendlyWave',
+    label: '抬手致意',
+    description: '大臂上扬挥手问候，全身动态更显亲和',
+    pelvisShiftX: -2,
+    pelvisTilt: 2,
+    baseSpineLean: -2,
+    shoulderTiltOffset: 3,
+    armL: { upper: 15, fore: 10, z: 'behind', gesture: 'relaxed', spreadWeight: 0.9 },
+    armR: { upper: 86, fore: 162, z: 'behind', gesture: 'openWave', spreadWeight: 0.35 },
+    legL: { ankleOffsetX: -13, liftY: 0, footAngle: 0 },
+    legR: { ankleOffsetX: 18, liftY: 0, footAngle: 0 },
+    propHand: 'left',
+    propMode: 'handheld',
+    customGestureTarget: 'right',
+  },
+  {
+    id: 'presenting',
+    label: '侧身展示',
+    description: '单手插兜配合展开伸手，适合引导与讲解',
+    pelvisShiftX: -2,
+    pelvisTilt: 2,
+    baseSpineLean: -2,
+    shoulderTiltOffset: 2,
+    armL: {
+      upper: 16,
+      fore: -26,
+      z: 'front',
+      gesture: 'pocketTucked',
+      spreadWeight: 0,
+      wristTarget: 'pocket',
+    },
+    armR: { upper: 42, fore: 92, z: 'behind', gesture: 'openWave', spreadWeight: 0.6 },
+    legL: { ankleOffsetX: -13, liftY: 0, footAngle: 0 },
+    legR: { ankleOffsetX: 18, liftY: 0, footAngle: 0 },
+    propHand: 'right',
+    propMode: 'handheld',
+    customGestureTarget: 'right',
+  },
+  {
+    id: 'thinkingChin',
+    label: '托腮思考',
+    description: '肘关节屈曲向上托颌，适合灵感与沉思主题',
+    pelvisShiftX: 2,
+    pelvisTilt: -3,
+    baseSpineLean: 2,
+    shoulderTiltOffset: 1,
+    armL: { upper: 15, fore: 10, z: 'behind', gesture: 'relaxed', spreadWeight: 0.9 },
+    armR: {
+      upper: 28,
+      fore: -140,
+      z: 'front',
+      gesture: 'relaxed',
+      spreadWeight: 0,
+      wristTarget: 'chin',
+    },
+    legL: { ankleOffsetX: -13, liftY: 0, footAngle: 0 },
+    legR: { ankleOffsetX: 14, liftY: 0, footAngle: 0 },
+    propHand: 'left',
+    propMode: 'handheld',
+    handBiasR: 10,
+    customGestureTarget: 'left',
+  },
+  {
+    id: 'peaceCheer',
+    label: '活力比耶',
+    description: '上扬手势配轻盈迈脚，充满青年活力感',
+    pelvisShiftX: -3,
+    pelvisTilt: 4,
+    baseSpineLean: -3,
+    shoulderTiltOffset: 3,
+    armL: { upper: 22, fore: 30, z: 'behind', gesture: 'openWave', spreadWeight: 0.7 },
+    armR: { upper: 92, fore: 166, z: 'behind', gesture: 'peaceSign', spreadWeight: 0.35 },
+    legL: { ankleOffsetX: -13, liftY: 0, footAngle: 0 },
+    legR: { ankleOffsetX: 28, liftY: 8, footAngle: 14 },
+    propHand: 'left',
+    propMode: 'handheld',
+    customGestureTarget: 'right',
+  },
+  {
+    id: 'leaningCool',
+    label: '微斜倚立',
+    description: '脊柱斜倾与交叉步态，搭配单手竖赞更显随性',
+    pelvisShiftX: 4,
+    pelvisTilt: -5,
+    baseSpineLean: 6,
+    shoulderTiltOffset: -4,
+    armL: {
+      upper: 18,
+      fore: -22,
+      z: 'front',
+      gesture: 'pocketTucked',
+      spreadWeight: 0,
+      wristTarget: 'pocket',
+    },
+    armR: { upper: 20, fore: 34, z: 'behind', gesture: 'thumbsUp', spreadWeight: 0.7 },
+    legL: { ankleOffsetX: -10, liftY: 0, footAngle: 0 },
+    legR: {
+      ankleOffsetX: -3,
+      liftY: 3,
+      footAngle: -6,
+      kneeOutSign: 1,
+      ignoreStanceScale: true,
+    },
+    propHand: 'right',
+    propMode: 'handheld',
+    customGestureTarget: 'right',
+  },
+];
+
+const POSE_SPEC_REGISTRY = new Map<string, PosePresetSpec>(
+  BUILTIN_POSE_PRESETS.map((spec) => [spec.id, spec])
+);
+
+/** 运行时注册新骨骼姿态规格（支持外部风格包扩展动作库，无需修改引擎核心） */
+export function registerPosePreset(spec: PosePresetSpec): void {
+  POSE_SPEC_REGISTRY.set(spec.id, spec);
+}
+
+export function getPosePresetSpec(poseId: PoseId): PosePresetSpec {
+  return (
+    POSE_SPEC_REGISTRY.get(poseId) ??
+    POSE_SPEC_REGISTRY.get('standingCalm')!
+  );
+}
+
+export function listRegisteredPosePresets(): PosePresetSpec[] {
+  return Array.from(POSE_SPEC_REGISTRY.values());
+}

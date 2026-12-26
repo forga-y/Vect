@@ -31,6 +31,8 @@ export default defineConfig(() => {
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),
+        '@character-engine': path.resolve(__dirname, 'packages/character-engine/src/index.ts'),
+        '@character-data': path.resolve(__dirname, 'packages/character-data/src/index.ts'),
       },
     },
     server: {

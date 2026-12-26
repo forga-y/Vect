@@ -1,0 +1,43 @@
+{
+  "id": "characterJapaneseCasual",
+  "categoryId": "japaneseAnime",
+  "profileId": "japaneseCasual",
+  "name": "日系清新",
+  "englishName": "Japanese Casual",
+  "shortDesc": "清爽低饱和 · 自然层次发 · 校园制服与盐系常服",
+  "artDirection": "通透轻盈描线 · 低饱和藏青/米白 · 校园/文艺少年少女",
+  "curatorialNote": "源自日系杂志与校园插画的清新风格，强调柔和的冷暖灰度、自然空气感短长发与水手服/开衫叠穿，呈现纯粹治愈的校园少年与文艺少女气质。",
+  "featuredBackground": "f0f9ff",
+  "recommendedSeeds": ["Aoba-Campus", "Kaze-Library", "Sora-Uniform", "Mugi-Breeze"],
+  "previewTraits": {
+    "framing": ["figure"],
+    "renderMode": ["characterColor"],
+    "pose": ["standingCalm"],
+    "face": ["classicOval"],
+    "skinColor": ["ffffff"],
+    "hair": ["jpBreezyBob"],
+    "hairColor": ["27272a"],
+    "eyes": ["sereneClear"],
+    "brows": ["naturalArc"],
+    "nose": ["delicateTip"],
+    "mouth": ["gentleSmile"],
+    "cheek": ["peachGlow"],
+    "clothing": ["jpSailorUniform"],
+    "clothingColor": ["1e3a8a"],
+    "shoes": ["pennyLoafers"],
+    "accessories": ["canvasSchoolBag"],
+    "accessoriesProbability": 100
+  },
+  "visualRules": {
+    "defaultFraming": "figure",
+    "defaultRenderModes": ["characterColor"],
+    "defaultShowGuides": false,
+    "headScale": 0.88,
+    "outlineMode": "ink",
+    "strokeScale": 0.92,
+    "earStyle": "human",
+    "bodyTypes": ["balanced", "slender", "hourglass", "broad", "relaxed"],
+    "poses": ["standingCalm", "walkingStride", "pocketRelaxed", "handOnHip"],
+    "handGestures": ["auto", "relaxed", "holding"]
+  }
+}

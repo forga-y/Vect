@@ -1,0 +1,33 @@
+{
+  "faces": ["classicOval", "melonOval", "friendlyRound", "koreanSoftOval"],
+  "hairs": [
+    "jpNaturalBowl",
+    "jpBreezyBob",
+    "jpMessyLayered",
+    "jpSideSweepLong",
+    "airBangsBob",
+    "neatPart"
+  ],
+  "eyes": ["sereneClear", "almondLuminous", "gentleSmile", "softDusk", "calmDots"],
+  "brows": ["naturalArc", "softTilt", "straightCalm", "willowLeaf"],
+  "noses": ["delicateTip", "minimalCurve", "buttonDot", "softBridge"],
+  "mouths": ["gentleSmile", "warmBean", "calmLine", "moriSoftSmile"],
+  "cheeks": ["peachGlow", "rosy", "none", "warmGlow"],
+  "clothings": [
+    "jpSailorUniform",
+    "jpCampusCardigan",
+    "jpGakuranBlazer",
+    "jpStripedPullover"
+  ],
+  "shoes": ["pennyLoafers", "canvasSneakers", "whiteSneakers", "bareMinimal"],
+  "accessories": [
+    "canvasSchoolBag",
+    "sakuraHairpin",
+    "roundWire",
+    "ovalVintage",
+    "camera",
+    "headphones",
+    "coffeeCup"
+  ],
+  "incompatiblePairs": []
+}

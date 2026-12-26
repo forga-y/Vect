@@ -1,0 +1,43 @@
+{
+  "id": "characterAnime",
+  "categoryId": "japaneseAnime",
+  "profileId": "anime",
+  "name": "二次元",
+  "englishName": "Anime",
+  "shortDesc": "虹膜渐变大眼 · 夸张华丽发型 · 学院偶像与幻想服饰",
+  "artDirection": "柔和细腻线条 · 高光大眼虹膜渐变 · 少女/少年/御姐/偶像",
+  "curatorialNote": "聚焦商业二次元立绘美学：配备多层渐变虹膜与双高光眼神、尖下巴瓜子轮廓、双马尾/呆毛/螺旋卷等强表现力发型，以及学院西装、偶像舞台装与幻想风衣。",
+  "featuredBackground": "fae8ff",
+  "recommendedSeeds": ["Idol-Star", "Hime-Academy", "Shonen-Blade", "Sakura-Stage"],
+  "previewTraits": {
+    "framing": ["figure"],
+    "renderMode": ["characterColor"],
+    "pose": ["handOnHip"],
+    "face": ["animeVChin"],
+    "skinColor": ["ffffff"],
+    "hair": ["animeTwinTails"],
+    "hairColor": ["db2777"],
+    "eyes": ["animeLuminous"],
+    "brows": ["animeDelicate"],
+    "nose": ["animePoint"],
+    "mouth": ["animeSparkleOpen"],
+    "cheek": ["animeSlashBlush"],
+    "clothing": ["animeIdolStageSet"],
+    "clothingColor": ["4338ca"],
+    "shoes": ["maryJaneFlats"],
+    "accessories": ["idolMic"],
+    "accessoriesProbability": 100
+  },
+  "visualRules": {
+    "defaultFraming": "figure",
+    "defaultRenderModes": ["characterColor"],
+    "defaultShowGuides": false,
+    "headScale": 0.9,
+    "outlineMode": "soft",
+    "strokeScale": 0.85,
+    "earStyle": "human",
+    "bodyTypes": ["balanced", "slender", "hourglass", "broad", "relaxed"],
+    "poses": ["standingCalm", "walkingStride", "pocketRelaxed", "handOnHip"],
+    "handGestures": ["auto", "relaxed", "holding"]
+  }
+}

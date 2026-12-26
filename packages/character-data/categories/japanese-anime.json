@@ -1,0 +1,8 @@
+{
+  "id": "japaneseAnime",
+  "name": "日系与二次元",
+  "englishName": "Japanese & Anime",
+  "description": "覆盖清爽低饱和校园日常与高光大眼幻想二次元角色的矢量造型体系。",
+  "order": 3,
+  "subStyleIds": ["characterJapaneseCasual", "characterAnime"]
+}

@@ -1,0 +1,8 @@
+{
+  "id": "natureAndIllustration",
+  "name": "森系与扁平插画",
+  "englishName": "Nature & Illustration",
+  "description": "兼具自然灵动草木氛围与极简纯色块几何插画美学的创意角色体系。",
+  "order": 4,
+  "subStyleIds": ["characterMori", "characterFlat"]
+}

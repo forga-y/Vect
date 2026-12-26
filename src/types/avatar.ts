@@ -1,62 +1,67 @@
-import type { Style, StyleMeta, StyleSchema } from '@dicebear/core';
+import type {
+  MovementId,
+  StyleRuntimeBundle,
+  SvgStyleId,
+  SvgStylePlugin,
+  SvgStyleProviderSource,
+} from '../lib/styleEngine/types';
 
-export type MovementId =
-  | 'all'
-  | 'editorial'
-  | 'character'
-  | 'doodle'
-  | 'geometric'
-  | 'pixel';
+export type {
+  MovementId,
+  StyleRuntimeBundle,
+  SvgStyleId,
+  SvgStylePlugin,
+  SvgStyleProviderSource,
+};
 
-export type CharacterStyleId =
+/**
+ * 角色引擎规范风格 ID（风格优先 · 8 大商业级流派）
+ * 半身特写与全身立绘不再作为独立风格拆分，而是同一角色内的正交相机画幅。
+ */
+export type BuiltinCanonicalCharacterStyleId =
+  | 'characterModern'
+  | 'characterChinese'
+  | 'characterMori'
+  | 'characterJapaneseCasual'
+  | 'characterAnime'
+  | 'characterY2k'
+  | 'characterFlat'
+  | 'characterKoreanChic';
+export type CanonicalCharacterStyleId = BuiltinCanonicalCharacterStyleId | (string & {});
+
+export type LegacyCharacterStyleId =
   | 'characterPortrait'
   | 'characterFigure'
-  | 'characterClaySketch'
   | 'chineseCharacterPortrait'
   | 'chineseCharacterFigure'
+  | 'characterClaySketch'
   | 'chineseCharacterClaySketch';
 
-export type DiceBearStyleId =
-  | 'adventurer'
-  | 'adventurerNeutral'
-  | 'avataaars'
-  | 'avataaarsNeutral'
-  | 'bigEars'
-  | 'bigEarsNeutral'
-  | 'bigSmile'
-  | 'bottts'
-  | 'botttsNeutral'
-  | 'croodles'
-  | 'croodlesNeutral'
-  | 'dylan'
-  | 'funEmoji'
-  | 'glass'
-  | 'icons'
-  | 'identicon'
-  | 'initials'
-  | 'lorelei'
-  | 'loreleiNeutral'
-  | 'micah'
-  | 'miniavs'
-  | 'notionists'
-  | 'notionistsNeutral'
-  | 'notionColor'
-  | CharacterStyleId
-  | 'openPeeps'
-  | 'personas'
-  | 'pixelArt'
-  | 'pixelArtNeutral'
-  | 'rings'
-  | 'shapes'
-  | 'thumbs'
-  | 'toonHead';
+export type CharacterStyleId = CanonicalCharacterStyleId | LegacyCharacterStyleId;
+
+/**
+ * 通用风格 ID 兼容别名（已开放为 SvgStyleId 字符串联合，不再锁死于 DiceBear 官方枚举）
+ */
+export type DiceBearStyleId = SvgStyleId;
+
+export const CANONICAL_CHARACTER_STYLE_IDS: readonly CanonicalCharacterStyleId[] = [
+  'characterModern',
+  'characterChinese',
+  'characterMori',
+  'characterJapaneseCasual',
+  'characterAnime',
+  'characterY2k',
+  'characterFlat',
+  'characterKoreanChic',
+] as const;
 
 export const CHARACTER_STYLE_IDS: readonly CharacterStyleId[] = [
+  ...CANONICAL_CHARACTER_STYLE_IDS,
   'characterPortrait',
   'characterFigure',
-  'characterClaySketch',
   'chineseCharacterPortrait',
   'chineseCharacterFigure',
+  'characterClaySketch',
   'chineseCharacterClaySketch',
 ] as const;
 
@@ -64,21 +69,7 @@ export function isCharacterStyleId(id: string): id is CharacterStyleId {
   return (CHARACTER_STYLE_IDS as readonly string[]).includes(id);
 }
 
-export interface CuratedStyleEntry {
-  id: DiceBearStyleId;
-  packageName: string;
-  displayName: string;
-  zhName: string;
-  movement: Exclude<MovementId, 'all'>;
-  movementLabel: string;
-  curatorialNote: string;
-  artDirection: string;
-  recommendedSeeds: string[];
-  featuredBackground: string;
-  isNeutralVariant?: boolean;
-  pairedStyleId?: DiceBearStyleId;
-  isCustomExtension?: boolean;
-}
+export type CuratedStyleEntry = SvgStylePlugin;
 
 export interface VariantTraitDescriptor {
   key: string;
@@ -140,7 +131,7 @@ export interface AvatarCoreOptions {
 export type DynamicStyleOptions = Record<string, unknown>;
 
 export interface AvatarRenderState {
-  styleId: DiceBearStyleId;
+  styleId: SvgStyleId;
   core: AvatarCoreOptions;
   traits: DynamicStyleOptions;
 }
@@ -154,11 +145,4 @@ export interface SavedAvatarWork {
   productCode?: string;
   roleSummary?: string;
   isOfficialSuite?: boolean;
-}
-
-export interface StyleRuntimeBundle {
-  id: DiceBearStyleId;
-  style: Style<Record<string, unknown>>;
-  meta: StyleMeta;
-  schema: StyleSchema;
 }

@@ -1,0 +1,9 @@
+{
+  "skinColors": ["ffffff", "fdece2", "f8dec8", "f6d7c3"],
+  "hairColors": ["27272a", "3f2e24", "574233", "1e293b", "6b4f3a"],
+  "clothingColors": ["1e3a8a", "334155", "64748b", "4d7c0f", "78716c", "0f766e"],
+  "shoeColors": ["3f2a1d", "1e293b", "ffffff", "57534e"],
+  "glassesColors": ["57534e", "3f2a1d", "1e293b"],
+  "accessoryColors": ["e11d48", "2563eb", "f59e0b", "16a34a", "475569"],
+  "inkColors": ["1e293b", "27272a"]
+}

@@ -7,7 +7,7 @@ import { Tooltip } from '../components/Tooltip';
 import { PRODUCT_SUITE_PRESETS } from '../data/productSuitePresets';
 import { CURATED_STYLE_MAP } from '../data/stylesCatalog';
 import { useLocalArchive } from '../hooks/useLocalArchive';
-import { renderFromState } from '../lib/dicebear';
+import { renderPluginFromState } from '../lib/styleEngine';
 import { downloadPngFile, downloadSvgFile } from '../utils/export';
 
 type ArchiveFilter =
@@ -20,13 +20,13 @@ type ArchiveFilter =
   | 'custom';
 
 const FILTER_TABS: { id: ArchiveFilter; label: string }[] = [
-  { id: 'all', label: '全部藏品' },
+  { id: 'all', label: '全部' },
   { id: 'suite', label: '产品矩阵全套' },
   { id: '创意视觉', label: '创意视觉' },
   { id: '内容协作', label: '内容协作' },
   { id: '工程底座', label: '工程底座' },
   { id: '增长社群', label: '增长社群' },
-  { id: 'custom', label: '工坊自建' },
+  { id: 'custom', label: '自定义保存' },
 ];
 
 export function ArchivePage() {
@@ -67,7 +67,7 @@ export function ArchivePage() {
         ...item.state.core,
         ...item.state.traits,
       },
-      svg: renderFromState(item.state).svg,
+      svg: renderPluginFromState(item.state).svg,
     }));
 
     const blob = new Blob([JSON.stringify(manifest, null, 2)], {
@@ -76,7 +76,7 @@ export function ArchivePage() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `dicebear-product-suite-${filter}.json`;
+    link.download = `vectorkit-suite-${filter}.json`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -99,10 +99,10 @@ export function ArchivePage() {
               品牌资产档案 · 产品线统一视觉系列
             </p>
             <h1 className="font-editorial text-3xl sm:text-4xl font-medium text-[#121210]">
-              我的藏品集
+              已保存资产
             </h1>
             <p className="text-sm text-[#57544F] max-w-2xl leading-relaxed">
-              已为你预设 4 大产品线（创意视觉、内容协作、工程底座、增长社群）共 20 个统一纸白肤色、统一黑墨线宽与圆角规格的产品 Logo 头像，可随时导入工坊微调或导出矢量 SVG / 高清 PNG。
+              已内置 4 大产品线（创意视觉、内容协作、工程底座、增长社群）共 20 个统一纸白肤色、统一黑墨线宽与圆角规格的产品 Logo 头像，可随时载入编辑器微调或导出矢量 SVG / 高清 PNG。
             </p>
           </div>
 
@@ -146,7 +146,7 @@ export function ArchivePage() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div
             role="tablist"
-            aria-label="藏品分组筛选"
+            aria-label="资产分组筛选"
             className="flex items-center gap-1 p-1 bg-[#F1EFE9] rounded-xl border border-[#E4E2DC] overflow-x-auto max-w-full"
           >
             {FILTER_TABS.map((tab) => {
@@ -180,10 +180,10 @@ export function ArchivePage() {
           <div className="py-16 px-6 bg-[#FFFFFF] border border-[#E4E2DC] rounded-2xl text-center space-y-5">
             <div className="space-y-2 max-w-md mx-auto">
               <h2 className="font-editorial text-2xl font-medium text-[#121210]">
-                该分类下暂无藏品
+                该分类下暂无记录
               </h2>
               <p className="text-sm text-[#57544F] leading-relaxed">
-                你可以在创作工坊保存新作品，或一键恢复内置的 20 套产品矩阵系列。
+                你可以在角色或图形库中保存新资产，或一键恢复内置的 20 套产品矩阵系列。
               </p>
             </div>
             <div className="flex flex-wrap items-center justify-center gap-3">
@@ -199,7 +199,7 @@ export function ArchivePage() {
                 onClick={() => navigate({ page: 'studio', styleId: 'notionColor' })}
                 className="inline-flex items-center gap-1.5 px-5 py-2.5 text-sm font-medium text-[#121210] bg-[#F1EFE9] hover:bg-[#E4E2DC] rounded-xl transition-colors cursor-pointer"
               >
-                <span>前往工坊创作</span>
+                <span>去图形库生成</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
@@ -271,7 +271,7 @@ export function ArchivePage() {
                             type="button"
                             aria-label={`下载 ${work.title} SVG`}
                             onClick={() => {
-                              const { svg } = renderFromState(work.state);
+                              const { svg } = renderPluginFromState(work.state);
                               downloadSvgFile(svg, `${work.id}.svg`);
                             }}
                             className="w-7 h-7 inline-flex items-center justify-center rounded-lg border border-[#E4E2DC] text-[#121210] hover:border-[#121210] transition-colors cursor-pointer"
@@ -285,7 +285,7 @@ export function ArchivePage() {
                             type="button"
                             aria-label={`下载 ${work.title} PNG`}
                             onClick={() => {
-                              const { svg } = renderFromState(work.state);
+                              const { svg } = renderPluginFromState(work.state);
                               downloadPngFile(svg, `${work.id}.png`, 512);
                             }}
                             className="w-7 h-7 inline-flex items-center justify-center rounded-lg border border-[#E4E2DC] text-[#121210] hover:border-[#121210] transition-colors cursor-pointer"

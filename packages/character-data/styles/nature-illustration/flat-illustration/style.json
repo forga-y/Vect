@@ -1,0 +1,43 @@
+{
+  "id": "characterFlat",
+  "categoryId": "natureAndIllustration",
+  "profileId": "flat",
+  "name": "扁平插画",
+  "englishName": "Flat Illustration",
+  "shortDesc": "纯色块无描边 · 几何轮廓 · 现代编辑社论感",
+  "artDirection": "无外描边纯色块（彩稿）· 几何五官 · 大面积明暗对比",
+  "curatorialNote": "专为现代品牌插画、文章配图与海报视觉打造的纯矢量无描边风格：彩稿模式下关闭外框黑线，以明快纯色块拼接几何体型与面部；同时支持一键切换至带线素白白模与矢量墨线稿。",
+  "featuredBackground": "fef3c7",
+  "recommendedSeeds": ["Bauhaus-Print", "Editorial-Block", "Studio-Poster", "Vector-Mod"],
+  "previewTraits": {
+    "framing": ["figure"],
+    "renderMode": ["characterColor"],
+    "pose": ["handOnHip"],
+    "face": ["flatGeometric"],
+    "skinColor": ["f6d7c3"],
+    "hair": ["flatGeoBob"],
+    "hairColor": ["1e1b4b"],
+    "eyes": ["flatGeoDot"],
+    "brows": ["flatCleanBlock"],
+    "nose": ["flatDot"],
+    "mouth": ["flatGeometricSmile"],
+    "cheek": ["none"],
+    "clothing": ["flatColorBlockCoat"],
+    "clothingColor": ["0f766e"],
+    "shoes": ["flatGeoShoes"],
+    "accessories": ["flatGeoTote"],
+    "accessoriesProbability": 100
+  },
+  "visualRules": {
+    "defaultFraming": "figure",
+    "defaultRenderModes": ["characterColor"],
+    "defaultShowGuides": false,
+    "headScale": 0.86,
+    "outlineMode": "none",
+    "strokeScale": 0,
+    "earStyle": "human",
+    "bodyTypes": ["balanced", "slender", "hourglass", "broad", "relaxed"],
+    "poses": ["standingCalm", "walkingStride", "pocketRelaxed", "handOnHip"],
+    "handGestures": ["auto", "relaxed", "holding"]
+  }
+}

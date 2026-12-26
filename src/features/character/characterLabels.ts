@@ -1,113 +1,40 @@
-import type { CharacterStyleId } from '../../types/avatar';
-import type {
-  AccessoryStyleId,
-  BodyBuildId,
-  BrowStyleId,
-  CharacterProfileId,
-  CheekStyleId,
-  ClothingStyleId,
-  EyeStyleId,
-  FaceShapeId,
-  HairStyleId,
-  HandGestureId,
-  MouthStyleId,
-  NoseStyleId,
-  PoseId,
-  RenderMode,
-  ShoeStyleId,
-} from '../../lib/characterSvg/types';
+import {
+  listRegisteredPosePresets,
+  type BodyBuildId,
+  type CharacterProfileId,
+  type EarStyleId,
+  type HandGestureId,
+  type PoseId,
+  type RenderMode,
+} from '@character-engine';
+import {
+  CHARACTER_GENRE_LIST,
+  CHARACTER_SUB_STYLE_MAP,
+  CHARACTER_SUB_STYLES,
+  getAssetLabelMap,
+} from '@character-data';
+import type { CanonicalCharacterStyleId, CharacterStyleId } from '../../types/avatar';
 
-export const FACE_LABELS: Record<FaceShapeId, string> = {
-  classicOval: '经典鹅蛋',
-  jadeOval: '温润玉面',
-  melonOval: '东方瓜子',
-  friendlyRound: '温润圆脸',
-  softSquare: '利落方颌',
-  sculptedJaw: '俊朗轮廓',
+/**
+ * 底层资产中文标签映射：直接由 `@character-data` 的 Manifest 单一数据源派生，
+ * 新增发型/服饰/五官/配饰只需在 assets.manifest.json 中登记即可自动生效。
+ */
+export const FACE_LABELS: Record<string, string> = getAssetLabelMap('face');
+export const EAR_STYLE_LABELS: Record<EarStyleId, string> = {
+  human: '标准人耳',
+  elf: '精灵尖耳',
 };
-
-export const CHEEK_LABELS: Record<CheekStyleId, string> = {
-  none: '素净面庞',
-  rosy: '粉润腮红',
-  peachGlow: '水蜜桃晕',
-  warmGlow: '暖杏颊彩',
-  freckles: '雀斑细节',
-};
-
-export const EYE_LABELS: Record<EyeStyleId, string> = {
-  calmDots: '极简黑瞳',
-  almondLuminous: '明眸杏眼',
-  sereneClear: '清冽俊目',
-  phoenixSlant: '瑞凤明眸',
-  softDusk: '温润浅眸',
-  gentleSmile: '弯月微笑',
-  crescentSmile: '月牙笑眼',
-  sparkleOval: '高光圆瞳',
-  sideGlance: '侧目神态',
-  relaxedLids: '从容舒展',
-  wink: '单眼眨眼',
-  wideCurious: '好奇亮眼',
-};
-
-export const BROW_LABELS: Record<BrowStyleId, string> = {
-  naturalArc: '自然弯眉',
-  raisedCurious: '挑眉神态',
-  straightCalm: '平直雾眉',
-  thickNatural: '浓密英气',
-  softTilt: '柔斜眉形',
-  willowLeaf: '柳叶细眉',
-  scholarStraight: '清朗剑眉',
-};
-
-export const NOSE_LABELS: Record<NoseStyleId, string> = {
-  notionHook: '经典勾鼻',
-  minimalCurve: '极简弧鼻',
-  buttonDot: '小巧鼻尖',
-  straightLine: '直线鼻梁',
-  delicateTip: '秀气细鼻',
-  softBridge: '柔和鼻影',
-};
-
-export const MOUTH_LABELS: Record<MouthStyleId, string> = {
-  gentleSmile: '微笑弧度',
-  warmBean: '温润浅笑',
-  openLaugh: '开怀大笑',
-  smirk: '自信挑笑',
-  calmLine: '沉静平唇',
-  catSmile: '猫系笑颜',
-  wideGrin: '灿烂阔笑',
-  cherrySmile: '点绛微醺',
-};
-
-export const HAIR_LABELS: Record<HairStyleId, string> = {
-  curlyCrop: '蓬松小卷短发',
-  neatPart: '现代三七侧分',
-  bobCut: '齐腮波波头',
-  longFlow: '大波浪长发',
-  highBun: '都市高丸子头',
-  messyFringe: '随性微卷碎刘海',
-  wolfMullet: '先锋层次狼尾',
-  slickBack: '极简质感背头',
-  twinBuns: '俏皮丸子双髻',
-  frenchCurly: '法式羊毛卷',
-  texturedQuiff: '纹理蓬松背头',
-  buzzFade: '利落极简短寸',
-  silkLong: '清冷柔顺黑长直',
-  cloudChignon: '云鬓低挽发髻',
-  himeCut: '新中式柔美姬发',
-  airBangsBob: '初恋空气刘海短发',
-  bambooHalfUp: '温婉半扎长发',
-  scholarPart: '温润三七侧分',
-  inkCrop: '清爽质感碎盖',
-  osmanthusBun: '簪花双螺发髻',
-  wavyCurtain: '八字刘海微卷',
-  highSwordPonytail: '飒爽高束发马尾',
-  republicanWave: '民国文艺微卷',
-  sideBraided: '温润侧麻花辫',
-  gentlemanTopknot: '束发玉冠背头',
-  lowPonytail: '知性温婉低马尾',
-  mingSideBun: '明制双丫云髻',
-  modernMulletCrop: '东方少年狼尾',
+export const CHEEK_LABELS: Record<string, string> = getAssetLabelMap('cheek');
+export const EYE_LABELS: Record<string, string> = getAssetLabelMap('eyes');
+export const BROW_LABELS: Record<string, string> = getAssetLabelMap('brows');
+export const NOSE_LABELS: Record<string, string> = getAssetLabelMap('nose');
+export const MOUTH_LABELS: Record<string, string> = getAssetLabelMap('mouth');
+export const HAIR_LABELS: Record<string, string> = getAssetLabelMap('hair');
+export const CLOTHING_LABELS: Record<string, string> = getAssetLabelMap('clothing');
+export const SHOE_LABELS: Record<string, string> = getAssetLabelMap('shoes');
+export const ACCESSORY_LABELS: Record<string, string> = {
+  none: '无配饰',
+  ...getAssetLabelMap('accessories'),
 };
 
 export const BODY_BUILD_LABELS: Record<BodyBuildId, { label: string; desc: string }> = {
@@ -118,18 +45,17 @@ export const BODY_BUILD_LABELS: Record<BodyBuildId, { label: string; desc: strin
   relaxed: { label: '丰润松弛', desc: '饱满圆润肩胸围度与宽松肢体，更具松弛亲和感' },
 };
 
-export const POSE_LABELS: Record<PoseId, { label: string; desc: string }> = {
-  standingCalm: { label: '自然立姿', desc: '均衡中轴站姿，适合品牌立绘与标准设定' },
-  handOnHip: { label: '单手叉腰', desc: '髋部重心微倾，展现自信从容体态' },
-  crossedArms: { label: '双臂环抱', desc: '双臂自然交叠胸前，凸显理性专业气场' },
-  walkingStride: { label: '迈步前行', desc: '脊柱微倾与屈膝步态，适合动态穿搭展示' },
-  pocketRelaxed: { label: '插兜松弛', desc: '单手自然插兜、重心微偏，松弛感十足' },
-  friendlyWave: { label: '抬手致意', desc: '大臂上扬挥手问候，全身动态更显亲和' },
-  presenting: { label: '侧身展示', desc: '单手插兜配合展开伸手，适合引导与讲解' },
-  thinkingChin: { label: '托腮思考', desc: '肘关节屈曲向上托颌，适合灵感与沉思主题' },
-  peaceCheer: { label: '活力比耶', desc: '上扬手势配轻盈迈脚，充满青年活力感' },
-  leaningCool: { label: '微斜倚立', desc: '脊柱斜倾与交叉步态，搭配单手竖赞更显随性' },
-};
+const BUILTIN_POSE_LABELS: Record<string, { label: string; desc: string }> = Object.fromEntries(
+  listRegisteredPosePresets().map((spec) => [
+    spec.id,
+    {
+      label: spec.label ?? spec.id,
+      desc: spec.description ?? '',
+    },
+  ])
+);
+
+export const POSE_LABELS: Record<PoseId, { label: string; desc: string }> = BUILTIN_POSE_LABELS;
 
 export const HAND_GESTURE_LABELS: Record<HandGestureId, string> = {
   auto: '随姿态默认',
@@ -142,101 +68,117 @@ export const HAND_GESTURE_LABELS: Record<HandGestureId, string> = {
   fist: '轻握拳头',
 };
 
-export const CLOTHING_LABELS: Record<ClothingStyleId, string> = {
-  crewneck: '经典圆领卫衣',
-  collarShirt: '翻领牛津衬衫',
-  turtleneck: '极简高领毛衣',
-  cardigan: '针织开衫内搭',
-  hoodie: '抽绳连帽卫衣',
-  stripedTee: '海魂条纹短袖',
-  trenchCoat: '英伦翻领风衣',
-  overall: '工装背带装',
-  mockNeckJacket: '机能立领夹克',
-  silkScarfTee: '法式丝巾领衬衫',
-  mandarinShirt: '亚麻立领盘扣',
-  qipaoDress: '改良斜襟立领裙',
-  frogButtonCoat: '立领盘扣长衫',
-  songBlazer: '暗门襟胸针西装',
-  zenCrossTop: '素雅交领短袖',
-  inkCardigan: '东方针织开衫',
-  cloudCollarVest: '宋风云肩马甲',
-  bambooPolo: '新中式立领针织',
-  songBeizi: '宋制对襟褙子',
-  cloudShoulderShawl: '绣云肩立领衫',
-  mamianSet: '明制袄裙马面',
-  scholarRobe: '交领禅意长袍',
+/**
+ * 渲染表现形式元数据（正交作用于任意题材与任意画幅）
+ * - 精绘彩稿：完整色彩、肤色与服饰材质填涂
+ * - 素白白模：剥离色相干扰，突出体积轮廓与光影层级（雕塑白模参考形态）
+ * - 矢量墨线稿：纯净黑白线框底图，适于二次上色、排版描边或结构参考
+ */
+export const RENDER_FINISH_LABELS: Record<
+  RenderMode,
+  { label: string; shortLabel: string; desc: string }
+> = {
+  characterColor: {
+    label: '精绘彩稿',
+    shortLabel: '彩稿',
+    desc: '完整肤色、发色、服饰与材质填充',
+  },
+  clayWhite: {
+    label: '素白白模',
+    shortLabel: '白模',
+    desc: '去除色相干扰的雕塑灰白体块参考形态',
+  },
+  lineSketch: {
+    label: '矢量墨线稿',
+    shortLabel: '线稿',
+    desc: '纯净线条结构底稿，适于线描与比例参考',
+  },
 };
 
-export const SHOE_LABELS: Record<ShoeStyleId, string> = {
-  whiteSneakers: '极简小白鞋',
-  pennyLoafers: '乐福皮鞋',
-  boots: '切尔西短靴',
-  clothFlats: '新中式布履',
-  silkMules: '缎面穆勒鞋',
-  bareMinimal: '素足赤脚',
-};
-
-export const ACCESSORY_LABELS: Record<AccessoryStyleId, string> = {
-  none: '无配饰',
-  roundWire: '极细圆框眼镜',
-  squareTortoise: '琥珀方框眼镜',
-  ovalVintage: '复古椭圆镜框',
-  halfRim: '半框文人眼镜',
-  browlineGlasses: '雅致眉框眼镜',
-  tintedSun: '彩色墨镜',
-  beret: '法式贝雷帽',
-  beanie: '针织冷帽',
-  headphones: '头戴式耳机',
-  pearlStuds: '珍珠耳钉',
-  jadeHairpin: '步摇玉簪',
-  jadeCrown: '素银玉冠发箍',
-  pearlHaircomb: '珍珠发梳',
-  floralHairClip: '绒花玉兰发饰',
-  silkRibbon: '新中式发带',
-  jadeDrops: '玉珠耳坠',
-  tasselEarrings: '流苏长耳坠',
-  jadePendant: '平安扣玉佩',
-  leatherTote: '皮质托特包',
-  coffeeCup: '手捧咖啡杯',
-  camera: '挂颈复古相机',
-  foldingFan: '文人折扇',
-  teaCup: '青瓷茶盏',
-  bambooTote: '素麻编织袋',
-  scrollProp: '书画卷轴',
-};
-
-export function resolveCharacterConfigFromStyleId(styleId: CharacterStyleId): {
+interface ResolvedCharacterRouteConfig {
+  canonicalStyleId: CanonicalCharacterStyleId;
   profile: CharacterProfileId;
-  framing: 'portrait' | 'figure';
+  defaultFraming: 'portrait' | 'figure';
   defaultMode: RenderMode;
-} {
-  switch (styleId) {
-    case 'characterFigure':
-      return { profile: 'global', framing: 'figure', defaultMode: 'characterColor' };
-    case 'characterClaySketch':
-      return { profile: 'global', framing: 'figure', defaultMode: 'clayWhite' };
-    case 'chineseCharacterPortrait':
-      return { profile: 'eastAsian', framing: 'portrait', defaultMode: 'characterColor' };
-    case 'chineseCharacterFigure':
-      return { profile: 'eastAsian', framing: 'figure', defaultMode: 'characterColor' };
-    case 'chineseCharacterClaySketch':
-      return { profile: 'eastAsian', framing: 'figure', defaultMode: 'clayWhite' };
-    case 'characterPortrait':
-    default:
-      return { profile: 'global', framing: 'portrait', defaultMode: 'characterColor' };
-  }
 }
 
+/** 仅保留历史已分拆风格 ID 的向后兼容别名，确保旧保存记录与旧链接无损还原 */
+const LEGACY_STYLE_ALIAS_MAP: Record<string, ResolvedCharacterRouteConfig> = {
+  chineseCharacterPortrait: {
+    canonicalStyleId: 'characterChinese',
+    profile: 'eastAsian',
+    defaultFraming: 'portrait',
+    defaultMode: 'characterColor',
+  },
+  chineseCharacterFigure: {
+    canonicalStyleId: 'characterChinese',
+    profile: 'eastAsian',
+    defaultFraming: 'figure',
+    defaultMode: 'characterColor',
+  },
+  chineseCharacterClaySketch: {
+    canonicalStyleId: 'characterChinese',
+    profile: 'eastAsian',
+    defaultFraming: 'figure',
+    defaultMode: 'clayWhite',
+  },
+  characterPortrait: {
+    canonicalStyleId: 'characterModern',
+    profile: 'global',
+    defaultFraming: 'portrait',
+    defaultMode: 'characterColor',
+  },
+  characterClaySketch: {
+    canonicalStyleId: 'characterModern',
+    profile: 'global',
+    defaultFraming: 'figure',
+    defaultMode: 'clayWhite',
+  },
+  characterFigure: {
+    canonicalStyleId: 'characterModern',
+    profile: 'global',
+    defaultFraming: 'figure',
+    defaultMode: 'characterColor',
+  },
+};
+
+/**
+ * 从任意 CharacterStyleId（含动态注册的二级风格或历史别名）反解为规范的「风格优先」配置
+ */
+export function resolveCharacterConfigFromStyleId(
+  styleId: CharacterStyleId
+): ResolvedCharacterRouteConfig {
+  const directSubStyle = CHARACTER_SUB_STYLE_MAP[styleId];
+  if (directSubStyle) {
+    return {
+      canonicalStyleId: directSubStyle.id,
+      profile: directSubStyle.profileId,
+      defaultFraming: directSubStyle.visualRules.defaultFraming,
+      defaultMode: directSubStyle.visualRules.defaultRenderModes[0] ?? 'characterColor',
+    };
+  }
+
+  const legacyAlias = LEGACY_STYLE_ALIAS_MAP[styleId];
+  if (legacyAlias) {
+    return legacyAlias;
+  }
+
+  const fallbackSubStyle = CHARACTER_SUB_STYLES[0];
+  return {
+    canonicalStyleId: fallbackSubStyle.id,
+    profile: fallbackSubStyle.profileId,
+    defaultFraming: fallbackSubStyle.visualRules.defaultFraming,
+    defaultMode: fallbackSubStyle.visualRules.defaultRenderModes[0] ?? 'characterColor',
+  };
+}
+
+/**
+ * 风格优先映射：基于 `@character-data` 的 CHARACTER_GENRE_LIST 动态查表反推 styleId，
+ * 支持无缝扩展第 N 套新画风，无需修改 switch/if 分支。
+ */
 export function resolveStyleIdFromCharacterConfig(params: {
   profile: CharacterProfileId;
-  framing: 'portrait' | 'figure';
-  mode: RenderMode;
-}): CharacterStyleId {
-  const { profile, framing, mode } = params;
-  if (profile === 'eastAsian') {
-    if (framing === 'portrait') return 'chineseCharacterPortrait';
-    return mode === 'characterColor' ? 'chineseCharacterFigure' : 'chineseCharacterClaySketch';
-  }
-  if (framing === 'portrait') return 'characterPortrait';
-  return mode === 'characterColor' ? 'characterFigure' : 'characterClaySketch';
+}): CanonicalCharacterStyleId {
+  const matched = CHARACTER_GENRE_LIST.find((item) => item.id === params.profile);
+  return matched?.styleId ?? CHARACTER_SUB_STYLES[0].id;
 }

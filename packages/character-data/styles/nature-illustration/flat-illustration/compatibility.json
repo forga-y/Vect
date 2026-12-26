@@ -1,0 +1,31 @@
+{
+  "faces": ["flatGeometric", "softSquare", "classicOval", "friendlyRound"],
+  "hairs": [
+    "flatGeoBob",
+    "flatGeoAfro",
+    "flatGeoSidePart",
+    "flatGeoPonytail",
+    "slickBack",
+    "buzzFade"
+  ],
+  "eyes": ["flatGeoDot", "flatGeoArc", "calmDots", "gentleSmile"],
+  "brows": ["flatCleanBlock", "straightCalm", "thickNatural", "naturalArc"],
+  "noses": ["flatDot", "buttonDot", "minimalCurve"],
+  "mouths": ["flatSimpleArc", "flatGeometricSmile", "calmLine", "gentleSmile"],
+  "cheeks": ["none", "rosy", "warmGlow"],
+  "clothings": [
+    "flatColorBlockCoat",
+    "flatGeoSweater",
+    "flatModDress",
+    "flatStudioJumpsuit"
+  ],
+  "shoes": ["flatGeoShoes", "pennyLoafers", "whiteSneakers", "bareMinimal"],
+  "accessories": [
+    "boldGeoGlasses",
+    "flatGeoTote",
+    "beret",
+    "roundWire",
+    "coffeeCup"
+  ],
+  "incompatiblePairs": []
+}

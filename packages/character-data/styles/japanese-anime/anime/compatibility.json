@@ -1,0 +1,41 @@
+{
+  "faces": ["animeVChin", "melonOval", "elfSlender", "classicOval"],
+  "hairs": [
+    "animeTwinTails",
+    "animeAhogeShort",
+    "animeIdolWaves",
+    "animeSpikyShonen",
+    "animeHimeRolls",
+    "himeCut"
+  ],
+  "eyes": ["animeLuminous", "animeSharpCool", "animeStarWink", "sparkleOval", "wink"],
+  "brows": ["animeDelicate", "softTilt", "raisedCurious", "willowLeaf"],
+  "noses": ["animePoint", "delicateTip", "buttonDot"],
+  "mouths": ["animeCatGrin", "animeSparkleOpen", "catSmile", "smirk", "gentleSmile"],
+  "cheeks": ["animeSlashBlush", "peachGlow", "rosy", "none"],
+  "clothings": [
+    "animeAcademyBlazer",
+    "animeIdolStageSet",
+    "animeMageCoat",
+    "animeHoodedTechJacket"
+  ],
+  "shoes": ["maryJaneFlats", "platformBoots", "boots", "canvasSneakers"],
+  "accessories": [
+    "idolMic",
+    "catHeadphones",
+    "sakuraHairpin",
+    "starChoker",
+    "starHairClips",
+    "halfRim",
+    "headphones"
+  ],
+  "incompatiblePairs": [
+    {
+      "sourceSlot": "hair",
+      "sourceId": "animeTwinTails",
+      "targetSlot": "accessories",
+      "targetIds": ["catHeadphones", "headphones"],
+      "reason": "高双马尾扎点位于耳廓上方两侧，与头戴式猫耳耳机位置重叠"
+    }
+  ]
+}

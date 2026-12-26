@@ -1,49 +1,25 @@
-import { CURATED_STYLE_MAP } from '../data/stylesCatalog';
-import type { AvatarRenderState, DiceBearStyleId } from '../types/avatar';
+import { getStyleCodeExportConfig, getStylePlugin } from '../lib/styleEngine';
+import type { AvatarRenderState, SvgStyleId } from '../types/avatar';
 
-const CUSTOM_STYLE_EXPORTS: Partial<Record<DiceBearStyleId, { varName: string; importPath: string }>> = {
-  notionColor: {
-    varName: 'notionColorStyle',
-    importPath: './lib/customStyles/notionColor',
-  },
-  characterPortrait: {
-    varName: 'characterPortraitStyle',
-    importPath: './lib/characterSvg/composer',
-  },
-  characterFigure: {
-    varName: 'characterFigureStyle',
-    importPath: './lib/characterSvg/composer',
-  },
-  characterClaySketch: {
-    varName: 'characterClaySketchStyle',
-    importPath: './lib/characterSvg/composer',
-  },
-  chineseCharacterPortrait: {
-    varName: 'chineseCharacterPortraitStyle',
-    importPath: './lib/characterSvg/composer',
-  },
-  chineseCharacterFigure: {
-    varName: 'chineseCharacterFigureStyle',
-    importPath: './lib/characterSvg/composer',
-  },
-  chineseCharacterClaySketch: {
-    varName: 'chineseCharacterClaySketchStyle',
-    importPath: './lib/characterSvg/composer',
-  },
-};
-
+/**
+ * 根据插件注册中心声明的 codeExport 配置生成开发者调用示例
+ * 彻底消除原先散落的 CUSTOM_STYLE_EXPORTS 硬编码映射表
+ */
 export function buildModularCodeSnippet(
   state: AvatarRenderState,
   mode: 'standalone' | 'collection' = 'standalone'
 ): string {
-  const entry = CURATED_STYLE_MAP[state.styleId];
-  const custom = CUSTOM_STYLE_EXPORTS[state.styleId];
+  const plugin = getStylePlugin(state.styleId);
+  const exportConfig = getStyleCodeExportConfig(state.styleId);
 
-  const importLine = custom
-    ? `import { ${custom.varName} } from '${custom.importPath}';`
-    : mode === 'standalone'
-    ? `import * as ${state.styleId} from '${entry.packageName}';`
-    : `import { ${state.styleId} } from '@dicebear/collection';`;
+  const useCollectionImport =
+    mode === 'collection' && exportConfig.supportsCollectionImport && plugin?.source === 'dicebear';
+
+  const importLine = useCollectionImport
+    ? `import { ${exportConfig.varName} } from '@dicebear/collection';`
+    : plugin?.source === 'dicebear' && mode === 'standalone'
+    ? `import * as ${exportConfig.varName} from '${exportConfig.importPath}';`
+    : `import { ${exportConfig.varName} } from '${exportConfig.importPath}';`;
 
   const optionsObj: Record<string, unknown> = {
     seed: state.core.seed,
@@ -69,24 +45,22 @@ export function buildModularCodeSnippet(
     }
   }
 
-  const styleVar = custom ? custom.varName : state.styleId;
-
   return `import { createAvatar } from '@dicebear/core';
 ${importLine}
 
-const avatar = createAvatar(${styleVar}, ${JSON.stringify(optionsObj, null, 2)});
+const avatar = createAvatar(${exportConfig.varName}, ${JSON.stringify(optionsObj, null, 2)});
 
 // 输出矢量 SVG 字符串或 Data URI
 const svg = avatar.toString();
 const dataUri = avatar.toDataUri();`;
 }
 
-export function buildInstallCommand(styleId: DiceBearStyleId, mode: 'standalone' | 'collection'): string {
-  if (CUSTOM_STYLE_EXPORTS[styleId]) {
-    return 'npm install @dicebear/core  # 只需核心引擎即可运行自研模块化角色体系';
+export function buildInstallCommand(styleId: SvgStyleId, mode: 'standalone' | 'collection'): string {
+  const plugin = getStylePlugin(styleId);
+  const exportConfig = getStyleCodeExportConfig(styleId);
+
+  if (plugin?.source === 'dicebear' && mode === 'collection') {
+    return 'npm install @dicebear/core @dicebear/collection';
   }
-  const entry = CURATED_STYLE_MAP[styleId];
-  return mode === 'standalone'
-    ? `npm install @dicebear/core ${entry.packageName}`
-    : 'npm install @dicebear/core @dicebear/collection';
+  return exportConfig.installCommand;
 }

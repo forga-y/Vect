@@ -1,16 +1,17 @@
 import { Menu, X } from 'lucide-react';
 import { useState } from 'react';
 import { useAppRouter } from '../app/RouterProvider';
-import { CURATED_STYLES } from '../data/stylesCatalog';
-import { isCharacterStyleId } from '../types/avatar';
+import {
+  getUniversalStudioPlugins,
+  isCharacterEngineStyleId,
+} from '../lib/styleEngine';
 import type { AppPage } from '../types/navigation';
 
 const NAV_ITEMS: { page: AppPage; label: string }[] = [
-  { page: 'gallery', label: '展陈画廊' },
-  { page: 'studio', label: '创作工坊' },
-  { page: 'character', label: '角色工坊' },
-  { page: 'architecture', label: '模块架构' },
-  { page: 'archive', label: '我的藏品' },
+  { page: 'character', label: '角色' },
+  { page: 'studio', label: '图形库' },
+  { page: 'architecture', label: '架构' },
+  { page: 'archive', label: '已保存' },
 ];
 
 export function TopBar() {
@@ -41,18 +42,18 @@ export function TopBar() {
     setMobileOpen(false);
     if (
       route.page === 'character' ||
-      (route.page === 'monograph' && route.styleId && isCharacterStyleId(route.styleId))
+      (route.page === 'monograph' && route.styleId && isCharacterEngineStyleId(route.styleId))
     ) {
       inspireCharacter();
       return;
     }
-    const classicStyles = CURATED_STYLES.filter((s) => !isCharacterStyleId(s.id));
+    const universalPool = getUniversalStudioPlugins().all;
     const randomStyle =
-      classicStyles[Math.floor(Math.random() * classicStyles.length)] ?? CURATED_STYLES[0];
+      universalPool[Math.floor(Math.random() * universalPool.length)] ?? universalPool[0];
     const randomSeed =
       randomStyle.recommendedSeeds[
         Math.floor(Math.random() * randomStyle.recommendedSeeds.length)
-      ] ?? 'Atelier';
+      ] ?? 'Studio';
     openInStudio(randomStyle.id, `${randomSeed}-${Math.floor(Math.random() * 90 + 10)}`);
   };
 
@@ -62,13 +63,13 @@ export function TopBar() {
         {/* Zone 1: Single-line Brand Wordmark */}
         <button
           type="button"
-          onClick={() => handleNavClick('gallery')}
+          onClick={() => handleNavClick('character')}
           className="font-editorial text-xl font-semibold tracking-tight text-[#121210] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1D4ED8]"
         >
-          DiceBear Atelier
+          VectorKit
         </button>
 
-        {/* Zone 2: 5 Clean Single-Line Navigation Links */}
+        {/* Zone 2: 4 Clean Single-Line Navigation Links */}
         <nav
           aria-label="主导航"
           className="hidden md:flex items-center gap-8 text-sm font-medium"
@@ -76,7 +77,11 @@ export function TopBar() {
           {NAV_ITEMS.map((item) => {
             const isActive =
               route.page === item.page ||
-              (route.page === 'monograph' && item.page === 'gallery');
+              (route.page === 'monograph' &&
+                item.page ===
+                  (route.styleId && isCharacterEngineStyleId(route.styleId)
+                    ? 'character'
+                    : 'studio'));
             return (
               <button
                 key={item.page}
@@ -107,7 +112,7 @@ export function TopBar() {
             onClick={handleInspireClick}
             className="hidden sm:inline-flex items-center justify-center px-4 py-2 text-sm font-medium text-white bg-[#121210] hover:bg-[#1D4ED8] rounded-lg transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8]"
           >
-            随机灵感
+            随机生成
           </button>
 
           <button
@@ -147,7 +152,7 @@ export function TopBar() {
             onClick={handleInspireClick}
             className="w-full mt-2 px-4 py-2.5 text-sm font-medium text-white bg-[#121210] rounded-lg cursor-pointer"
           >
-            随机灵感
+            随机生成
           </button>
         </div>
       )}

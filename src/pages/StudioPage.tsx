@@ -4,14 +4,20 @@ import { createInitialStudioState, useAppRouter } from '../app/RouterProvider';
 import { AvatarCanvas } from '../components/AvatarCanvas';
 import { DismissibleTip } from '../components/DismissibleTip';
 import { Tooltip } from '../components/Tooltip';
-import { CURATED_STYLE_MAP, CURATED_STYLES, POETIC_SEEDS } from '../data/stylesCatalog';
+import {
+  getStylePlugin,
+  getStyleRuntimeBundle,
+  getUniversalStudioPlugins,
+  parsePluginSchema,
+  renderPluginFromState,
+} from '../lib/styleEngine';
+import { POETIC_SEEDS } from '../data/stylesCatalog';
 import { ColorPalettePicker } from '../features/studio/ColorPalettePicker';
 import { ExportAndCodePanel } from '../features/studio/ExportAndCodePanel';
 import { SeedAndFramePanel } from '../features/studio/SeedAndFramePanel';
 import { TraitInspector } from '../features/studio/TraitInspector';
 import { useLocalArchive } from '../hooks/useLocalArchive';
-import { getStyleBundle, parseStyleSchema, renderFromState } from '../lib/dicebear';
-import { isCharacterStyleId, type AvatarCoreOptions, type DiceBearStyleId } from '../types/avatar';
+import type { AvatarCoreOptions, SvgStyleId } from '../types/avatar';
 import { downloadSvgFile } from '../utils/export';
 
 type StudioStep = 'seed' | 'traits' | 'colors' | 'export';
@@ -30,18 +36,19 @@ export function StudioPage() {
   const [checkerboard, setCheckerboard] = useState(false);
   const [quickSaved, setQuickSaved] = useState(false);
 
-  const classicStyles = useMemo(
-    () => CURATED_STYLES.filter((s) => !isCharacterStyleId(s.id)),
-    []
-  );
-  const entry = CURATED_STYLE_MAP[activeStudioState.styleId] ?? CURATED_STYLE_MAP.lorelei;
-  const bundle = useMemo(() => getStyleBundle(entry.id), [entry.id]);
-  const parsedSchema = useMemo(() => parseStyleSchema(entry.id), [entry.id]);
-  const rendered = useMemo(() => renderFromState(activeStudioState), [activeStudioState]);
+  const studioGroups = useMemo(() => getUniversalStudioPlugins(), []);
+  const entry =
+    getStylePlugin(activeStudioState.styleId) ??
+    getStylePlugin('lorelei') ??
+    studioGroups.all[0];
+  const bundle = useMemo(() => getStyleRuntimeBundle(entry.id), [entry.id]);
+  const parsedSchema = useMemo(() => parsePluginSchema(entry.id), [entry.id]);
+  const rendered = useMemo(() => renderPluginFromState(activeStudioState), [activeStudioState]);
   const manualOverrideCount = Object.keys(activeStudioState.traits).length;
 
-  const handleStyleSwitch = (nextStyleId: DiceBearStyleId) => {
-    const nextEntry = CURATED_STYLE_MAP[nextStyleId];
+  const handleStyleSwitch = (nextStyleId: SvgStyleId) => {
+    const nextEntry = getStylePlugin(nextStyleId);
+    if (!nextEntry) return;
     setActiveStudioState((prev) => ({
       styleId: nextStyleId,
       core: {
@@ -94,39 +101,52 @@ export function StudioPage() {
     <div>
       <DismissibleTip
         tipId="studio_progressive"
-        label="渐进式工坊提示"
-        content="工坊将定制流程拆分为「种子构图 → 造型特征 → 色彩背景 → 导出代码」四个阶段，避免参数堆砌。任何时候将造型设为「随种子自动」，即可恢复由 PRNG 自动协调搭配。"
+        label="多源矢量图形库"
+        content="通过统一 SVG 插件协议（{ meta, schema, create }）驱动各类矢量风格。自研扩展风格与 DiceBear 开源适配器并列挂载，可随时替换或新增其他矢量源。"
       />
 
       <div className="max-w-[1280px] mx-auto px-6 pt-8 space-y-8">
-        {/* Workspace Header & Style Selector */}
+        {/* Workspace Header & Multi-Source Style Selector */}
         <div className="pb-6 border-b border-[#E4E2DC] flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div className="space-y-1.5">
-            <div className="flex items-center gap-2 text-xs text-[#57544F]">
-              <span>创作工坊</span>
+            <div className="flex flex-wrap items-center gap-2 text-xs text-[#57544F]">
+              <span>矢量图形库</span>
+              <span aria-hidden="true">·</span>
+              <span className="text-[#1D4ED8] font-medium">{entry.sourceLabel}</span>
               <span aria-hidden="true">·</span>
               <span className="font-mono">{entry.packageName}</span>
               <span aria-hidden="true">·</span>
-              <span>{bundle.meta.creator ?? 'DiceBear'}</span>
+              <span>{bundle.meta.creator ?? 'VectorKit'}</span>
             </div>
             <h1 className="font-editorial text-3xl sm:text-4xl font-medium text-[#121210]">
-              {entry.displayName} 定制台
+              {entry.displayName} 参数编辑
             </h1>
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
             <label className="flex items-center gap-2 text-xs text-[#57544F]">
-              <span className="whitespace-nowrap">切换风格</span>
+              <span className="whitespace-nowrap">切换风格插件</span>
               <select
                 value={entry.id}
-                onChange={(e) => handleStyleSwitch(e.target.value as DiceBearStyleId)}
+                onChange={(e) => handleStyleSwitch(e.target.value)}
                 className="px-3 py-2 text-sm bg-[#FFFFFF] text-[#121210] border border-[#E4E2DC] rounded-xl focus:outline-none focus:border-[#1D4ED8] cursor-pointer"
               >
-                {classicStyles.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.displayName} — {s.movementLabel}
-                  </option>
-                ))}
+                {studioGroups.customSvg.length > 0 && (
+                  <optgroup label={`自研 SVG 扩展 (${studioGroups.customSvg.length})`}>
+                    {studioGroups.customSvg.map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.displayName} — {s.zhName}
+                      </option>
+                    ))}
+                  </optgroup>
+                )}
+                <optgroup label={`DiceBear 开源适配 (${studioGroups.dicebear.length})`}>
+                  {studioGroups.dicebear.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.displayName} — {s.movementLabel}
+                    </option>
+                  ))}
+                </optgroup>
               </select>
             </label>
 
@@ -136,7 +156,7 @@ export function StudioPage() {
               className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#121210] bg-[#FFFFFF] border border-[#E4E2DC] hover:border-[#121210] rounded-xl transition-colors whitespace-nowrap cursor-pointer"
             >
               <Eye className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>风格志</span>
+              <span>参数规格</span>
             </button>
           </div>
         </div>

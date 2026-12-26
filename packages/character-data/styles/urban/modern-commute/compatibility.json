@@ -1,0 +1,69 @@
+{
+  "faces": ["classicOval", "softSquare", "friendlyRound", "sculptedJaw"],
+  "hairs": [
+    "neatPart",
+    "curlyCrop",
+    "bobCut",
+    "longFlow",
+    "highBun",
+    "messyFringe",
+    "wolfMullet",
+    "slickBack",
+    "twinBuns",
+    "frenchCurly",
+    "texturedQuiff",
+    "buzzFade"
+  ],
+  "eyes": [
+    "calmDots",
+    "almondLuminous",
+    "sereneClear",
+    "gentleSmile",
+    "sparkleOval",
+    "sideGlance",
+    "relaxedLids",
+    "wink",
+    "wideCurious"
+  ],
+  "brows": ["naturalArc", "raisedCurious", "straightCalm", "thickNatural", "softTilt"],
+  "noses": ["notionHook", "minimalCurve", "buttonDot", "straightLine", "softBridge"],
+  "mouths": ["gentleSmile", "warmBean", "openLaugh", "smirk", "calmLine", "catSmile", "wideGrin"],
+  "cheeks": ["none", "rosy", "freckles", "warmGlow"],
+  "clothings": [
+    "crewneck",
+    "collarShirt",
+    "turtleneck",
+    "cardigan",
+    "hoodie",
+    "stripedTee",
+    "trenchCoat",
+    "overall",
+    "mockNeckJacket",
+    "silkScarfTee"
+  ],
+  "shoes": ["whiteSneakers", "pennyLoafers", "boots", "bareMinimal"],
+  "accessories": [
+    "roundWire",
+    "squareTortoise",
+    "ovalVintage",
+    "halfRim",
+    "browlineGlasses",
+    "tintedSun",
+    "beret",
+    "beanie",
+    "headphones",
+    "pearlStuds",
+    "camera",
+    "leatherTote",
+    "coffeeCup"
+  ],
+  "incompatiblePairs": [
+    {
+      "sourceSlot": "hair",
+      "sourceId": "highBun",
+      "targetSlot": "accessories",
+      "targetIds": ["beret", "beanie"],
+      "reason": "高丸子头顶髻会与帽冠形态碰撞穿模"
+    }
+  ]
+}

@@ -1,9 +1,8 @@
 import type { DiceBearStyleId } from './avatar';
 
 export type AppPage =
-  | 'gallery'
-  | 'studio'
   | 'character'
+  | 'studio'
   | 'monograph'
   | 'architecture'
   | 'archive';

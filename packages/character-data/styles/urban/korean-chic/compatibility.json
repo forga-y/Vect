@@ -1,0 +1,33 @@
+{
+  "faces": ["koreanSoftOval", "melonOval", "jadeOval", "classicOval"],
+  "hairs": [
+    "koreanSeeThroughLong",
+    "koreanCommaPart",
+    "koreanHushCut",
+    "koreanSlickChignon",
+    "airBangsBob",
+    "wavyCurtain"
+  ],
+  "eyes": ["koreanClearAegyo", "almondLuminous", "sereneClear", "gentleSmile", "softDusk"],
+  "brows": ["naturalArc", "straightCalm", "softTilt", "willowLeaf"],
+  "noses": ["koreanSoftLine", "delicateTip", "softBridge", "minimalCurve"],
+  "mouths": ["koreanDewyTint", "cherrySmile", "warmBean", "gentleSmile"],
+  "cheeks": ["koreanWaterBlush", "peachGlow", "rosy", "none"],
+  "clothings": [
+    "koreanTweedCropped",
+    "koreanOversizedBlazer",
+    "koreanKnitVestSet",
+    "koreanSatinShirtSlacks"
+  ],
+  "shoes": ["koreanHeelBoots", "pennyLoafers", "whiteSneakers", "silkMules"],
+  "accessories": [
+    "quiltedMiniBag",
+    "icedAmericano",
+    "rimlessGoldGlasses",
+    "clawClip",
+    "pearlStuds",
+    "tintedSun",
+    "beret"
+  ],
+  "incompatiblePairs": []
+}

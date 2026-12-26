@@ -174,7 +174,7 @@ export const PRODUCT_SUITE_PRESETS: ProductSuitePreset[] = [
     id: 'suite_05_synth',
     productCode: 'Sy',
     suiteGroup: '创意视觉',
-    title: 'Sy · Synth 音律工坊',
+    title: 'Sy · Synth 音律工具',
     roleSummary: '空间音频剪辑与播客母带工具',
     createdAt: SUITE_CREATED_AT,
     state: {

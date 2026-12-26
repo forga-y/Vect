@@ -2,51 +2,56 @@ import { ArrowRight, Box, Layers, Package } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useAppRouter } from '../../app/RouterProvider';
 import { AvatarCanvas } from '../../components/AvatarCanvas';
-import { ALL_CURATED_STYLES, CURATED_STYLE_MAP } from '../../data/stylesCatalog';
-import { getStyleBundle, parseStyleSchema } from '../../lib/dicebear';
-import type { DiceBearStyleId } from '../../types/avatar';
+import {
+  getInspectorStylePlugins,
+  getStylePlugin,
+  getStyleRuntimeBundle,
+  parsePluginSchema,
+} from '../../lib/styleEngine';
+import type { SvgStyleId } from '../../types/avatar';
 
 export function ModuleTaxonomyView() {
   const { openInStudio, openStyleMonograph } = useAppRouter();
-  const [selectedStyleId, setSelectedStyleId] = useState<DiceBearStyleId>('lorelei');
+  const inspectorPlugins = useMemo(() => getInspectorStylePlugins(), []);
+  const [selectedStyleId, setSelectedStyleId] = useState<SvgStyleId>('lorelei');
 
   const selectedData = useMemo(() => {
-    const entry = CURATED_STYLE_MAP[selectedStyleId];
-    const bundle = getStyleBundle(selectedStyleId);
-    const parsed = parseStyleSchema(selectedStyleId);
+    const entry = getStylePlugin(selectedStyleId) ?? inspectorPlugins[0];
+    const bundle = getStyleRuntimeBundle(entry.id);
+    const parsed = parsePluginSchema(entry.id);
     return { entry, bundle, parsed };
-  }, [selectedStyleId]);
+  }, [selectedStyleId, inspectorPlugins]);
 
   return (
     <div className="space-y-16">
-      {/* Section 1: 3-Tier Package Architecture */}
+      {/* Section 1: 3-Tier Plugin Architecture */}
       <section className="space-y-6">
         <div className="space-y-2 max-w-2xl">
-          <p className="text-xs tracking-wider text-[#57544F]">01. 为什么是分离的多包结构？</p>
+          <p className="text-xs tracking-wider text-[#57544F]">01. 独立引擎与分层机制</p>
           <h2 className="font-editorial text-2xl sm:text-3xl font-medium text-[#121210]">
-            内核引擎、独立风格包与聚合集合的三层解耦
+            自研角色引擎、拆分 JSON 素材层与多源插件总线
           </h2>
           <p className="text-sm sm:text-base text-[#57544F] leading-relaxed">
-            DiceBear 并非把所有画风塞进单一巨型包，而是将「渲染引擎」与「艺术家设计的视觉素材包」彻底剥离。这样既能让设计师各自保留独立的开源署名协议（MIT / CC0 / CC BY 4.0），也能让工程项目按需精确 Tree-shaking。
+            渲染算法、风格 JSON 配置、SVG 素材和外部开源库彻底解耦。新增一套风格只需添加对应的 JSON 配置与素材模块，不需要改写引擎或页面代码。
           </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div className="p-6 bg-[#FFFFFF] border border-[#E4E2DC] rounded-2xl space-y-4">
             <div className="w-10 h-10 rounded-xl bg-[#F1EFE9] flex items-center justify-center text-[#121210]">
-              <Box className="w-5 h-5" aria-hidden="true" />
+              <Package className="w-5 h-5" aria-hidden="true" />
             </div>
             <div className="space-y-1.5">
-              <p className="font-mono text-xs text-[#1D4ED8]">@dicebear/core</p>
+              <p className="font-mono text-xs text-[#1D4ED8]">packages/character-engine</p>
               <h3 className="font-editorial text-xl font-medium text-[#121210]">
-                核心渲染与 PRNG 引擎
+                自研参数化角色引擎
               </h3>
               <p className="text-sm text-[#57544F] leading-relaxed">
-                负责确定性伪随机数（PRNG）、通用画布参数（<code className="font-mono text-xs">seed</code>、<code className="font-mono text-xs">scale</code>、<code className="font-mono text-xs">rotate</code>、<code className="font-mono text-xs">backgroundColor</code>）以及最终 SVG / Data URI 序列化输出。不含任何具体画风路径。
+                纯 TypeScript 核心库，零 UI 依赖。负责标准骨骼运动学、相机视口裁切（半身 / 全身）、色彩解析、图层合成、兼容性校验与确定性 SVG 序列化。
               </p>
             </div>
             <div className="pt-3 border-t border-[#E4E2DC] text-xs text-[#57544F]">
-              协议：MIT · 暴露 <code className="font-mono">createAvatar()</code>
+              职责：算子 · 骨骼 · 合成 · 导出
             </div>
           </div>
 
@@ -55,34 +60,34 @@ export function ModuleTaxonomyView() {
               <Layers className="w-5 h-5" aria-hidden="true" />
             </div>
             <div className="space-y-1.5">
-              <p className="font-mono text-xs text-[#1D4ED8]">@dicebear/&lt;style&gt;</p>
+              <p className="font-mono text-xs text-[#1D4ED8]">packages/character-data</p>
               <h3 className="font-editorial text-xl font-medium text-[#121210]">
-                31 个独立风格包
+                拆分 JSON 配置与 SVG 素材库
               </h3>
               <p className="text-sm text-[#57544F] leading-relaxed">
-                例如 <code className="font-mono text-xs">@dicebear/lorelei</code> 或 <code className="font-mono text-xs">@dicebear/bottts</code>。每个风格包通过 Figma Exporter 生成，内含 <code className="font-mono text-xs">meta</code>（创作者与版权）、<code className="font-mono text-xs">schema</code>（JSON Schema 选项清单）与 <code className="font-mono text-xs">create</code>（SVG 图层拼接函数）。
+                将一级分类、二级风格（<code className="font-mono text-xs">style</code> / <code className="font-mono text-xs">palette</code> / <code className="font-mono text-xs">compatibility</code> JSON）、Manifest 清单与模块化 SVG 部件独立维护，当前包含 4 大分类、8 套风格、225 项资产。
               </p>
             </div>
             <div className="pt-3 border-t border-[#E4E2DC] text-xs text-[#57544F]">
-              生产推荐：若只需 1-2 种画风，单独安装体积最小
+              分层：分类 → 风格 JSON → Manifest 素材
             </div>
           </div>
 
           <div className="p-6 bg-[#FFFFFF] border border-[#E4E2DC] rounded-2xl space-y-4">
             <div className="w-10 h-10 rounded-xl bg-[#F1EFE9] flex items-center justify-center text-[#121210]">
-              <Package className="w-5 h-5" aria-hidden="true" />
+              <Box className="w-5 h-5" aria-hidden="true" />
             </div>
             <div className="space-y-1.5">
-              <p className="font-mono text-xs text-[#1D4ED8]">@dicebear/collection + characterSvg</p>
+              <p className="font-mono text-xs text-[#1D4ED8]">src/lib/styleEngine</p>
               <h3 className="font-editorial text-xl font-medium text-[#121210]">
-                全量集合与独立角色引擎
+                多源 SVG 插件总线与适配器
               </h3>
               <p className="text-sm text-[#57544F] leading-relaxed">
-                官方 <code className="font-mono text-xs">notionists</code> 仅支持黑白墨稿；按标准 <code className="font-mono text-xs">Style</code> 接口编写的 <code className="font-mono text-xs">characterSvg</code> 引擎则直接驱动独立「角色工坊」，提供全身姿态、新中式穿搭与白模线稿能力。
+                通过统一 <code className="font-mono text-xs">{'{ meta, schema, create }'}</code> 契约调度所有矢量源。<code className="font-mono text-xs">@dicebear/*</code> 仅作为外部开源适配器之一与自研 SVG 风格并列挂载，可随时替换或扩展。
               </p>
             </div>
             <div className="pt-3 border-t border-[#E4E2DC] text-xs text-[#57544F]">
-              可扩展点：<code className="font-mono">{'{ meta, schema, create }'}</code> 标准协议
+              接口：<code className="font-mono">registerStylePlugin()</code>
             </div>
           </div>
         </div>
@@ -92,9 +97,9 @@ export function ModuleTaxonomyView() {
       <section className="space-y-6 pt-10 border-t border-[#E4E2DC]">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div className="space-y-2">
-            <p className="text-xs tracking-wider text-[#57544F]">02. 交互式模块解剖台</p>
+            <p className="text-xs tracking-wider text-[#57544F]">02. 交互式插件解剖台</p>
             <h2 className="font-editorial text-2xl sm:text-3xl font-medium text-[#121210]">
-              点击任意风格包，检视其运行时 Exports 与 Schema 结构
+              点击任意注册插件，检视其适配来源与 Schema 结构
             </h2>
           </div>
 
@@ -104,14 +109,14 @@ export function ModuleTaxonomyView() {
               onClick={() => openStyleMonograph(selectedStyleId)}
               className="px-4 py-2 text-xs font-medium text-[#121210] bg-[#FFFFFF] border border-[#E4E2DC] hover:border-[#121210] rounded-lg transition-colors cursor-pointer"
             >
-              查看风格志
+              查看参数规格
             </button>
             <button
               type="button"
               onClick={() => openInStudio(selectedStyleId)}
               className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#121210] hover:bg-[#1D4ED8] rounded-lg transition-colors cursor-pointer"
             >
-              <span>在工坊中调试</span>
+              <span>打开调试</span>
               <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
           </div>
@@ -120,9 +125,9 @@ export function ModuleTaxonomyView() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Left Package Selector List */}
           <div className="lg:col-span-5 bg-[#FFFFFF] border border-[#E4E2DC] rounded-2xl p-3 max-h-[540px] overflow-y-auto space-y-1">
-            {ALL_CURATED_STYLES.map((style) => {
+            {inspectorPlugins.map((style) => {
               const active = style.id === selectedStyleId;
-              const bundle = getStyleBundle(style.id);
+              const bundle = getStyleRuntimeBundle(style.id);
               return (
                 <button
                   key={style.id}
@@ -135,7 +140,9 @@ export function ModuleTaxonomyView() {
                   }`}
                 >
                   <div className="min-w-0">
-                    <p className="text-sm font-medium truncate">{style.displayName}</p>
+                    <p className="text-sm font-medium truncate">
+                      {style.displayName} · {style.sourceLabel}
+                    </p>
                     <p className="text-xs font-mono text-[#8A867E] truncate">
                       {style.packageName}
                     </p>

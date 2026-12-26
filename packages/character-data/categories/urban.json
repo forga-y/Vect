@@ -1,0 +1,8 @@
+{
+  "id": "urban",
+  "name": "现代都市",
+  "englishName": "Modern Urban",
+  "description": "面向当代头像与全身造型的都市潮流角色大类，涵盖都市通勤、韩系时尚与 Y2K 千禧风。",
+  "order": 1,
+  "subStyleIds": ["characterModern", "characterKoreanChic", "characterY2k"]
+}

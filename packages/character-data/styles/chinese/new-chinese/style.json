@@ -1,0 +1,36 @@
+{
+  "id": "characterChinese",
+  "categoryId": "chinese",
+  "profileId": "eastAsian",
+  "name": "新中式",
+  "englishName": "Neo-Chinese",
+  "shortDesc": "宋明衣冠 · 云鬓发饰与东方神韵 · 标准骨骼",
+  "artDirection": "宋明衣冠 · 云鬓玉簪 · 东方神韵标准骨骼",
+  "curatorialNote": "东方新中式美学参数化角色风格：收录 16 款东方发髻与现代新中式发型、瑞凤杏眼五官、宋制褙子与马面袄裙、玉簪折扇等器物；同一角色可随心推拉半身特写或全身立绘，并实时切换彩稿/白模/墨线稿。",
+  "featuredBackground": "f5f1e8",
+  "recommendedSeeds": ["Suzhou-Rain", "Song-Atelier", "JiangNan-Muse", "Ink-Curator"],
+  "previewTraits": {
+    "framing": ["portrait"],
+    "renderMode": ["characterColor"],
+    "pose": ["standingCalm"],
+    "bodyType": ["slender"],
+    "face": ["jadeOval"],
+    "hair": ["cloudChignon"],
+    "eyes": ["almondLuminous"],
+    "brows": ["willowLeaf"],
+    "mouth": ["warmBean"],
+    "clothing": ["cloudCollarVest"],
+    "clothingColor": ["2c4c3b"],
+    "accessories": ["jadeHairpin"],
+    "accessoriesProbability": 100
+  },
+  "visualRules": {
+    "defaultFraming": "figure",
+    "defaultRenderModes": ["characterColor"],
+    "defaultShowGuides": false,
+    "headScale": 0.88,
+    "bodyTypes": ["slender", "hourglass", "balanced", "broad", "relaxed"],
+    "poses": ["standingCalm", "walkingStride", "pocketRelaxed", "handOnHip"],
+    "handGestures": ["auto", "relaxed", "holding"]
+  }
+}

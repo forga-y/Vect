@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { renderAvatarSvg, renderFromState } from '../lib/dicebear';
+import { renderPluginAvatar, renderPluginFromState } from '../lib/styleEngine';
 import type { AvatarRenderState, DiceBearStyleId } from '../types/avatar';
 
 interface AvatarCanvasProps {
@@ -14,7 +14,7 @@ interface AvatarCanvasProps {
 
 export function AvatarCanvas({
   styleId,
-  seed = 'Atelier',
+  seed = 'Studio',
   backgroundColor,
   state,
   alt,
@@ -24,10 +24,10 @@ export function AvatarCanvas({
   const dataUri = useMemo(() => {
     try {
       if (state) {
-        return renderFromState(state).dataUri;
+        return renderPluginFromState(state).dataUri;
       }
       if (!styleId) return '';
-      return renderAvatarSvg(styleId, {
+      return renderPluginAvatar(styleId, {
         seed,
         backgroundColor,
       }).dataUri;

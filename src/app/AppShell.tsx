@@ -3,7 +3,6 @@ import { TopBar } from '../components/TopBar';
 import { ArchitecturePage } from '../pages/ArchitecturePage';
 import { ArchivePage } from '../pages/ArchivePage';
 import { CharacterPage } from '../pages/CharacterPage';
-import { GalleryPage } from '../pages/GalleryPage';
 import { StudioPage } from '../pages/StudioPage';
 import { StyleDetailPage } from '../pages/StyleDetailPage';
 import { useAppRouter } from './RouterProvider';
@@ -15,8 +14,6 @@ export function AppShell() {
     switch (route.page) {
       case 'studio':
         return <StudioPage />;
-      case 'character':
-        return <CharacterPage />;
       case 'monograph':
         return (
           <StyleDetailPage
@@ -28,9 +25,9 @@ export function AppShell() {
         return <ArchitecturePage />;
       case 'archive':
         return <ArchivePage />;
-      case 'gallery':
+      case 'character':
       default:
-        return <GalleryPage />;
+        return <CharacterPage />;
     }
   };
 

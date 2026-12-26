@@ -3,25 +3,30 @@ import { useMemo } from 'react';
 import { useAppRouter } from '../app/RouterProvider';
 import { AvatarCanvas } from '../components/AvatarCanvas';
 import { DismissibleTip } from '../components/DismissibleTip';
-import { CURATED_STYLE_MAP, POETIC_SEEDS } from '../data/stylesCatalog';
-import { getStyleBundle, parseStyleSchema } from '../lib/dicebear';
-import { isCharacterStyleId, type DiceBearStyleId } from '../types/avatar';
+import {
+  getStylePlugin,
+  getStyleRuntimeBundle,
+  isCharacterEngineStyleId,
+  parsePluginSchema,
+} from '../lib/styleEngine';
+import { POETIC_SEEDS } from '../data/stylesCatalog';
+import type { SvgStyleId } from '../types/avatar';
 
 export function StyleDetailPage({
   styleId,
   initialSeed,
 }: {
-  styleId: DiceBearStyleId;
+  styleId: SvgStyleId;
   initialSeed?: string;
 }) {
   const { navigate, openInStudio, openStyleMonograph } = useAppRouter();
 
   const { entry, bundle, parsed } = useMemo(() => {
-    const e = CURATED_STYLE_MAP[styleId] ?? CURATED_STYLE_MAP.lorelei;
+    const e = getStylePlugin(styleId) ?? getStylePlugin('lorelei')!;
     return {
       entry: e,
-      bundle: getStyleBundle(e.id),
-      parsed: parseStyleSchema(e.id),
+      bundle: getStyleRuntimeBundle(e.id),
+      parsed: parsePluginSchema(e.id),
     };
   }, [styleId]);
 
@@ -31,14 +36,14 @@ export function StyleDetailPage({
     [heroSeed, entry.recommendedSeeds]
   );
 
-  const pairedEntry = entry.pairedStyleId ? CURATED_STYLE_MAP[entry.pairedStyleId] : null;
+  const pairedEntry = entry.pairedStyleId ? getStylePlugin(entry.pairedStyleId) : null;
 
   return (
     <div>
       <DismissibleTip
         tipId="monograph_tip"
-        label="风格志阅读模式"
-        content="本页以独立专刊形式呈现该风格包的版权来源、12 组印样切片及底层 JSON Schema 参数清单。点击任一印样可直接带入工坊继续精修。"
+        label="参数规格视图"
+        content="本页展示该 SVG 风格插件的适配来源、版权署名、12 组示例切片及底层 JSON Schema 参数清单。点击任意示例可直接载入编辑器继续调整。"
       />
 
       <div className="max-w-[1280px] mx-auto px-6 pt-8 space-y-14">
@@ -46,11 +51,17 @@ export function StyleDetailPage({
         <div className="flex items-center justify-between gap-4">
           <button
             type="button"
-            onClick={() => navigate({ page: 'gallery' })}
+            onClick={() =>
+              navigate(
+                isCharacterEngineStyleId(entry.id)
+                  ? { page: 'character', styleId: entry.id }
+                  : { page: 'studio', styleId: entry.id }
+              )
+            }
             className="inline-flex items-center gap-2 text-sm text-[#57544F] hover:text-[#121210] transition-colors cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-            <span>返回展陈画廊</span>
+            <span>{isCharacterEngineStyleId(entry.id) ? '返回角色' : '返回图形库'}</span>
           </button>
 
           {pairedEntry && (
@@ -84,6 +95,8 @@ export function StyleDetailPage({
           <div className="lg:col-span-7 flex flex-col justify-between gap-6 py-2">
             <div className="space-y-4">
               <div className="flex flex-wrap items-center gap-2 text-xs text-[#57544F]">
+                <span className="text-[#1D4ED8] font-medium">{entry.sourceLabel}</span>
+                <span aria-hidden="true">·</span>
                 <span>{entry.movementLabel}</span>
                 <span aria-hidden="true">·</span>
                 <span className="font-mono">{entry.packageName}</span>
@@ -108,7 +121,7 @@ export function StyleDetailPage({
                 <div>
                   <dt className="text-xs text-[#8A867E]">原创设计者</dt>
                   <dd className="text-[#121210] mt-1 flex items-center gap-2">
-                    <span>{bundle.meta.creator ?? 'DiceBear Contributors'}</span>
+                    <span>{bundle.meta.creator ?? 'VectorKit Contributors'}</span>
                     {bundle.meta.source && (
                       <a
                         href={bundle.meta.source}
@@ -144,7 +157,9 @@ export function StyleDetailPage({
                 className="inline-flex items-center gap-2 px-5 py-3 text-sm font-medium text-white bg-[#121210] hover:bg-[#1D4ED8] rounded-xl transition-colors cursor-pointer"
               >
                 <SlidersHorizontal className="w-4 h-4" aria-hidden="true" />
-                <span>{isCharacterStyleId(entry.id) ? '在角色工坊中定制' : '在创作工坊中定制'}</span>
+                <span>
+                  {isCharacterEngineStyleId(entry.id) ? '在角色中编辑' : '在图形库中编辑'}
+                </span>
               </button>
 
               <button
@@ -152,7 +167,7 @@ export function StyleDetailPage({
                 onClick={() => navigate({ page: 'architecture' })}
                 className="px-5 py-3 text-sm font-medium text-[#121210] bg-[#FFFFFF] border border-[#E4E2DC] hover:border-[#121210] rounded-xl transition-colors cursor-pointer"
               >
-                查看包依赖关系
+                查看插件架构关系
               </button>
             </div>
           </div>
@@ -167,7 +182,7 @@ export function StyleDetailPage({
                 12 组诗意种子的确定性演绎
               </h2>
             </div>
-            <p className="text-xs text-[#57544F]">点击任意印样直接带入创作工坊</p>
+            <p className="text-xs text-[#57544F]">点击任意示例直接载入编辑</p>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
@@ -206,7 +221,7 @@ export function StyleDetailPage({
 
           {parsed.variants.length === 0 && parsed.colors.length === 0 ? (
             <div className="p-6 bg-[#FFFFFF] border border-[#E4E2DC] rounded-2xl text-sm text-[#57544F]">
-              该风格包采用纯数学/图形生成规则，无独立拆分的五官部件数组，可直接在工坊中调节种子、背景色板与几何变换参数。
+              该风格包采用纯数学/图形生成规则，无独立拆分的五官部件数组，可直接在图形库中调节种子、背景色板与几何变换参数。
             </div>
           ) : (
             <div className="bg-[#FFFFFF] border border-[#E4E2DC] rounded-2xl overflow-hidden">

@@ -1,6 +1,14 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
-import { CHARACTER_STYLES, CURATED_STYLE_MAP, POETIC_SEEDS } from '../data/stylesCatalog';
-import { isCharacterStyleId, type AvatarRenderState, type DiceBearStyleId } from '../types/avatar';
+import {
+  getCharacterEnginePlugins,
+  getStylePlugin,
+  getUniversalStudioPlugins,
+  hasStylePlugin,
+  isCharacterEngineStyleId,
+} from '../lib/styleEngine';
+import { POETIC_SEEDS } from '../data/stylesCatalog';
+import { resolveCharacterConfigFromStyleId } from '../features/character/characterLabels';
+import type { AvatarRenderState, CharacterStyleId, SvgStyleId } from '../types/avatar';
 import type { AppPage, AppRoute } from '../types/navigation';
 
 interface RouterContextValue {
@@ -14,10 +22,10 @@ interface RouterContextValue {
   setCharacterLock: (traitKey: string, locked: boolean) => void;
   clearCharacterLocks: () => void;
   navigate: (next: AppRoute) => void;
-  openStyleMonograph: (styleId: DiceBearStyleId, seed?: string) => void;
-  openInStudio: (styleId: DiceBearStyleId, seed?: string, presetState?: AvatarRenderState) => void;
+  openStyleMonograph: (styleId: SvgStyleId, seed?: string) => void;
+  openInStudio: (styleId: SvgStyleId, seed?: string, presetState?: AvatarRenderState) => void;
   openInCharacterStudio: (
-    styleId?: DiceBearStyleId,
+    styleId?: SvgStyleId,
     seed?: string,
     presetState?: AvatarRenderState
   ) => void;
@@ -27,10 +35,15 @@ interface RouterContextValue {
 const RouterContext = createContext<RouterContextValue | null>(null);
 
 export function createInitialStudioState(
-  styleId: DiceBearStyleId = 'lorelei',
+  styleId: SvgStyleId = 'lorelei',
   seed?: string
 ): AvatarRenderState {
-  const entry = CURATED_STYLE_MAP[styleId] ?? CURATED_STYLE_MAP.lorelei;
+  const studioPool = getUniversalStudioPlugins().all;
+  const matched = getStylePlugin(styleId);
+  const entry =
+    matched && matched.source !== 'character-engine'
+      ? matched
+      : getStylePlugin('lorelei') ?? studioPool[0];
   return {
     styleId: entry.id,
     core: {
@@ -50,11 +63,15 @@ export function createInitialStudioState(
 }
 
 export function createInitialCharacterState(
-  styleId: DiceBearStyleId = 'characterPortrait',
+  styleId: SvgStyleId = 'characterModern',
   seed?: string
 ): AvatarRenderState {
-  const safeId = isCharacterStyleId(styleId) ? styleId : 'characterPortrait';
-  const entry = CURATED_STYLE_MAP[safeId] ?? CURATED_STYLE_MAP.characterPortrait;
+  const safeId: CharacterStyleId = isCharacterEngineStyleId(styleId)
+    ? styleId
+    : 'characterModern';
+  const resolvedConfig = resolveCharacterConfigFromStyleId(safeId);
+  const entry =
+    getStylePlugin(resolvedConfig.canonicalStyleId) ?? getCharacterEnginePlugins(false)[0];
   return {
     styleId: entry.id,
     core: {
@@ -69,13 +86,16 @@ export function createInitialCharacterState(
       backgroundType: ['solid'],
       backgroundRotation: 0,
     },
-    traits: {},
+    traits: {
+      framing: [resolvedConfig.defaultFraming],
+      renderMode: [resolvedConfig.defaultMode],
+    },
   };
 }
 
 function parseHashRoute(): AppRoute {
   const raw = window.location.hash.replace(/^#/, '');
-  if (!raw || raw === '/') return { page: 'gallery' };
+  if (!raw || raw === '/') return { page: 'character', styleId: 'characterModern' };
 
   const [pathPart, queryPart] = raw.split('?');
   const segments = pathPart.split('/').filter(Boolean);
@@ -83,15 +103,16 @@ function parseHashRoute(): AppRoute {
   const seed = params.get('seed') ?? undefined;
 
   const first = segments[0] as AppPage | undefined;
-  const second = segments[1] as DiceBearStyleId | undefined;
-  const validStyle = second && second in CURATED_STYLE_MAP ? second : undefined;
+  const second = segments[1] as SvgStyleId | undefined;
+  const validStyle = second && hasStylePlugin(second) ? second : undefined;
 
   if (first === 'character') {
-    const charStyle = validStyle && isCharacterStyleId(validStyle) ? validStyle : 'characterPortrait';
+    const charStyle =
+      validStyle && isCharacterEngineStyleId(validStyle) ? validStyle : 'characterModern';
     return { page: 'character', styleId: charStyle, seed };
   }
   if (first === 'studio') {
-    if (validStyle && isCharacterStyleId(validStyle)) {
+    if (validStyle && isCharacterEngineStyleId(validStyle)) {
       return { page: 'character', styleId: validStyle, seed };
     }
     return { page: 'studio', styleId: validStyle ?? 'lorelei', seed };
@@ -105,14 +126,14 @@ function parseHashRoute(): AppRoute {
   if (first === 'archive') {
     return { page: 'archive' };
   }
-  return { page: 'gallery' };
+  return { page: 'character', styleId: 'characterModern' };
 }
 
 function serializeHashRoute(route: AppRoute): string {
   const query = route.seed ? `?seed=${encodeURIComponent(route.seed)}` : '';
   switch (route.page) {
     case 'character':
-      return `#/character/${route.styleId ?? 'characterPortrait'}${query}`;
+      return `#/character/${route.styleId ?? 'characterModern'}${query}`;
     case 'studio':
       return `#/studio/${route.styleId ?? 'lorelei'}${query}`;
     case 'monograph':
@@ -121,7 +142,6 @@ function serializeHashRoute(route: AppRoute): string {
       return '#/architecture';
     case 'archive':
       return '#/archive';
-    case 'gallery':
     default:
       return '#/';
   }
@@ -131,13 +151,13 @@ export function RouterProvider({ children }: { children: ReactNode }) {
   const [route, setRoute] = useState<AppRoute>(() => parseHashRoute());
   const [activeStudioState, setActiveStudioState] = useState<AvatarRenderState>(() =>
     createInitialStudioState(
-      route.styleId && !isCharacterStyleId(route.styleId) ? route.styleId : 'lorelei',
+      route.styleId && !isCharacterEngineStyleId(route.styleId) ? route.styleId : 'lorelei',
       route.page === 'studio' ? route.seed : undefined
     )
   );
   const [activeCharacterState, setActiveCharacterState] = useState<AvatarRenderState>(() =>
     createInitialCharacterState(
-      route.styleId && isCharacterStyleId(route.styleId) ? route.styleId : 'characterPortrait',
+      route.styleId && isCharacterEngineStyleId(route.styleId) ? route.styleId : 'characterModern',
       route.page === 'character' ? route.seed : undefined
     )
   );
@@ -147,14 +167,14 @@ export function RouterProvider({ children }: { children: ReactNode }) {
     const onHashChange = () => {
       const next = parseHashRoute();
       setRoute(next);
-      if (next.page === 'studio' && next.styleId && !isCharacterStyleId(next.styleId)) {
+      if (next.page === 'studio' && next.styleId && !isCharacterEngineStyleId(next.styleId)) {
         setActiveStudioState((prev) =>
           prev.styleId === next.styleId && !next.seed
             ? prev
             : createInitialStudioState(next.styleId!, next.seed)
         );
       }
-      if (next.page === 'character' && next.styleId && isCharacterStyleId(next.styleId)) {
+      if (next.page === 'character' && next.styleId && isCharacterEngineStyleId(next.styleId)) {
         setActiveCharacterState((prev) =>
           prev.styleId === next.styleId && !next.seed
             ? prev
@@ -192,7 +212,7 @@ export function RouterProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const openStyleMonograph = useCallback(
-    (styleId: DiceBearStyleId, seed?: string) => {
+    (styleId: SvgStyleId, seed?: string) => {
       navigate({ page: 'monograph', styleId, seed });
     },
     [navigate]
@@ -200,36 +220,39 @@ export function RouterProvider({ children }: { children: ReactNode }) {
 
   const openInCharacterStudio = useCallback(
     (
-      styleId: DiceBearStyleId = 'characterPortrait',
+      styleId: SvgStyleId = 'characterModern',
       seed?: string,
       presetState?: AvatarRenderState
     ) => {
-      const targetId = isCharacterStyleId(styleId) ? styleId : 'characterPortrait';
+      const resolved = resolveCharacterConfigFromStyleId(
+        isCharacterEngineStyleId(styleId) ? styleId : 'characterModern'
+      );
       setCharacterLockedTraits([]);
       if (presetState) {
         setActiveCharacterState(structuredClone(presetState));
       } else {
-        setActiveCharacterState(createInitialCharacterState(targetId, seed));
+        setActiveCharacterState(createInitialCharacterState(styleId, seed));
       }
-      navigate({ page: 'character', styleId: targetId, seed });
+      navigate({ page: 'character', styleId: resolved.canonicalStyleId, seed });
     },
     [navigate]
   );
 
   const inspireCharacter = useCallback(() => {
-    const characterStyles = CHARACTER_STYLES;
+    const canonicalCharacters = getCharacterEnginePlugins(false);
     const randomStyle =
-      characterStyles[Math.floor(Math.random() * characterStyles.length)] ??
-      CURATED_STYLE_MAP.characterPortrait;
+      canonicalCharacters[Math.floor(Math.random() * canonicalCharacters.length)] ??
+      getStylePlugin('characterModern')!;
     const baseSeed =
       randomStyle.recommendedSeeds[
         Math.floor(Math.random() * randomStyle.recommendedSeeds.length)
       ] ??
       POETIC_SEEDS[Math.floor(Math.random() * POETIC_SEEDS.length)] ??
-      'Atelier';
+      'Studio';
     const nextSeed = `${baseSeed}-${Math.floor(Math.random() * 900 + 100)}`;
     const bgChoices = ['f8f7f4', 'dbeafe', 'f5f1e8', 'e8ece6', 'e0e7ff'];
     const bg = bgChoices[Math.floor(Math.random() * bgChoices.length)] ?? randomStyle.featuredBackground;
+    const framingChoice = Math.random() > 0.5 ? 'figure' : 'portrait';
 
     setCharacterLockedTraits([]);
     setActiveCharacterState({
@@ -246,14 +269,17 @@ export function RouterProvider({ children }: { children: ReactNode }) {
         backgroundType: ['solid'],
         backgroundRotation: 0,
       },
-      traits: {},
+      traits: {
+        framing: [framingChoice],
+        renderMode: ['characterColor'],
+      },
     });
     navigate({ page: 'character', styleId: randomStyle.id, seed: nextSeed });
   }, [navigate]);
 
   const openInStudio = useCallback(
-    (styleId: DiceBearStyleId, seed?: string, presetState?: AvatarRenderState) => {
-      if (isCharacterStyleId(styleId)) {
+    (styleId: SvgStyleId, seed?: string, presetState?: AvatarRenderState) => {
+      if (isCharacterEngineStyleId(styleId)) {
         openInCharacterStudio(styleId, seed, presetState);
         return;
       }

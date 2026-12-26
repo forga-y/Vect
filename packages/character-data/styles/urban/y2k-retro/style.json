@@ -1,0 +1,43 @@
+{
+  "id": "characterY2k",
+  "categoryId": "urban",
+  "profileId": "y2k",
+  "name": "Y2K 千禧风",
+  "englishName": "Y2K Retro-Futurism",
+  "shortDesc": "低腰微喇 · 金属链条配饰 · 高饱和千禧荧光亮色",
+  "artDirection": "利落描线 · 短款辣妹上衣+低腰链条裤裙 · 未来复古护目墨镜",
+  "curatorialNote": "致敬 2000 年代未来主义街头视觉：将露腰 Baby Tee、低腰工装/微喇牛仔裤与金属链条腰带、星形发夹、翻盖手机与护目太阳镜组合出张扬的千禧复古气质。",
+  "featuredBackground": "fce7f3",
+  "recommendedSeeds": ["Cyber-2000", "Chrome-Star", "Neon-Flip", "Velour-Pop"],
+  "previewTraits": {
+    "framing": ["figure"],
+    "renderMode": ["characterColor"],
+    "pose": ["handOnHip"],
+    "face": ["sculptedJaw"],
+    "skinColor": ["f6d7c3"],
+    "hair": ["y2kSpikySpaceBuns"],
+    "hairColor": ["18181b"],
+    "eyes": ["y2kSirenWing"],
+    "brows": ["y2kHighArch"],
+    "nose": ["minimalCurve"],
+    "mouth": ["y2kGlossPout"],
+    "cheek": ["none"],
+    "clothing": ["y2kBabyTeeCargo"],
+    "clothingColor": ["db2777"],
+    "shoes": ["platformBoots"],
+    "accessories": ["cyberWrapShades"],
+    "accessoriesProbability": 100
+  },
+  "visualRules": {
+    "defaultFraming": "figure",
+    "defaultRenderModes": ["characterColor"],
+    "defaultShowGuides": false,
+    "headScale": 0.87,
+    "outlineMode": "ink",
+    "strokeScale": 1.0,
+    "earStyle": "human",
+    "bodyTypes": ["balanced", "slender", "hourglass", "broad", "relaxed"],
+    "poses": ["standingCalm", "walkingStride", "pocketRelaxed", "handOnHip"],
+    "handGestures": ["auto", "relaxed", "holding"]
+  }
+}

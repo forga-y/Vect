@@ -1,0 +1,78 @@
+{
+  "faces": ["classicOval", "jadeOval", "melonOval", "friendlyRound", "sculptedJaw"],
+  "hairs": [
+    "wavyCurtain",
+    "silkLong",
+    "cloudChignon",
+    "bambooHalfUp",
+    "osmanthusBun",
+    "mingSideBun",
+    "himeCut",
+    "airBangsBob",
+    "scholarPart",
+    "inkCrop",
+    "modernMulletCrop",
+    "highSwordPonytail",
+    "republicanWave",
+    "sideBraided",
+    "gentlemanTopknot",
+    "lowPonytail"
+  ],
+  "eyes": [
+    "almondLuminous",
+    "sereneClear",
+    "phoenixSlant",
+    "softDusk",
+    "crescentSmile",
+    "gentleSmile",
+    "calmDots",
+    "sparkleOval"
+  ],
+  "brows": ["willowLeaf", "straightCalm", "scholarStraight", "naturalArc", "softTilt"],
+  "noses": ["minimalCurve", "delicateTip", "softBridge", "buttonDot", "straightLine"],
+  "mouths": ["gentleSmile", "warmBean", "cherrySmile", "calmLine", "smirk", "catSmile"],
+  "cheeks": ["none", "peachGlow", "rosy", "warmGlow"],
+  "clothings": [
+    "mandarinShirt",
+    "qipaoDress",
+    "frogButtonCoat",
+    "songBlazer",
+    "zenCrossTop",
+    "inkCardigan",
+    "cloudCollarVest",
+    "bambooPolo",
+    "songBeizi",
+    "cloudShoulderShawl",
+    "mamianSet",
+    "scholarRobe"
+  ],
+  "shoes": ["clothFlats", "silkMules", "pennyLoafers", "whiteSneakers", "bareMinimal"],
+  "accessories": [
+    "roundWire",
+    "browlineGlasses",
+    "ovalVintage",
+    "jadeHairpin",
+    "jadeCrown",
+    "pearlHaircomb",
+    "floralHairClip",
+    "silkRibbon",
+    "jadeDrops",
+    "tasselEarrings",
+    "pearlStuds",
+    "jadePendant",
+    "beret",
+    "foldingFan",
+    "scrollProp",
+    "teaCup",
+    "bambooTote"
+  ],
+  "incompatiblePairs": [
+    {
+      "sourceSlot": "hair",
+      "sourceId": "gentlemanTopknot",
+      "targetSlot": "accessories",
+      "targetIds": ["beret"],
+      "reason": "束发玉冠顶部已有发冠造型，不适合叠加贝雷帽"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 import { BookmarkPlus, Check, Copy, Download, ImageDown } from 'lucide-react';
 import { useState } from 'react';
-import { CURATED_STYLE_MAP } from '../../data/stylesCatalog';
+import { getStyleCodeExportConfig, getStylePlugin } from '../../lib/styleEngine';
 import type { AvatarRenderState } from '../../types/avatar';
 import { buildInstallCommand, buildModularCodeSnippet } from '../../utils/codeSnippets';
 import { copyTextToClipboard, downloadPngFile, downloadSvgFile } from '../../utils/export';
@@ -21,9 +21,11 @@ export function ExportAndCodePanel({
   const [archiveTitle, setArchiveTitle] = useState('');
   const [savedNotice, setSavedNotice] = useState(false);
 
-  const entry = CURATED_STYLE_MAP[state.styleId];
-  const code = buildModularCodeSnippet(state, importMode);
-  const installCmd = buildInstallCommand(state.styleId, importMode);
+  const entry = getStylePlugin(state.styleId);
+  const exportConfig = getStyleCodeExportConfig(state.styleId);
+  const effectiveMode = exportConfig.supportsCollectionImport ? importMode : 'standalone';
+  const code = buildModularCodeSnippet(state, effectiveMode);
+  const installCmd = buildInstallCommand(state.styleId, effectiveMode);
 
   const handleCopy = async (key: 'svg' | 'code' | 'install', value: string) => {
     const ok = await copyTextToClipboard(value);
@@ -34,7 +36,7 @@ export function ExportAndCodePanel({
   };
 
   const handleSave = () => {
-    onSaveToArchive(archiveTitle || `${entry.displayName} · ${state.core.seed}`);
+    onSaveToArchive(archiveTitle || `${entry?.displayName ?? state.styleId} · ${state.core.seed}`);
     setArchiveTitle('');
     setSavedNotice(true);
     setTimeout(() => setSavedNotice(false), 2200);
@@ -45,9 +47,9 @@ export function ExportAndCodePanel({
       {/* Save to Local Archive */}
       <div className="p-4 bg-[#F8F7F4] rounded-xl border border-[#E4E2DC] space-y-3">
         <div className="flex items-center justify-between">
-          <span className="text-sm font-medium text-[#121210]">收藏至本地藏品集</span>
+          <span className="text-sm font-medium text-[#121210]">保存至本地列表</span>
           {savedNotice && (
-            <span className="text-xs font-medium text-[#1D4ED8]">已归档至「我的藏品」</span>
+            <span className="text-xs font-medium text-[#1D4ED8]">已加入「已保存」</span>
           )}
         </div>
         <div className="flex items-center gap-2">
@@ -55,7 +57,7 @@ export function ExportAndCodePanel({
             type="text"
             value={archiveTitle}
             onChange={(e) => setArchiveTitle(e.target.value)}
-            placeholder={`${entry.displayName} · ${state.core.seed}`}
+            placeholder={`${entry?.displayName ?? state.styleId} · ${state.core.seed}`}
             className="flex-1 min-w-0 px-3 py-2 text-sm bg-[#FFFFFF] border border-[#E4E2DC] rounded-lg focus:outline-none focus:border-[#1D4ED8]"
           />
           <button
@@ -64,7 +66,7 @@ export function ExportAndCodePanel({
             className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-[#1D4ED8] hover:bg-[#1E40AF] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <BookmarkPlus className="w-4 h-4" aria-hidden="true" />
-            <span>收藏作品</span>
+            <span>保存</span>
           </button>
         </div>
       </div>
@@ -111,30 +113,32 @@ export function ExportAndCodePanel({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="text-sm font-medium text-[#121210]">开发者模块化调用代码</span>
 
-          <div className="flex items-center gap-1 p-1 bg-[#F1EFE9] rounded-lg border border-[#E4E2DC]">
-            <button
-              type="button"
-              onClick={() => setImportMode('standalone')}
-              className={`px-2.5 py-1 text-xs rounded-md transition-colors cursor-pointer ${
-                importMode === 'standalone'
-                  ? 'bg-[#FFFFFF] text-[#121210] font-medium shadow-xs'
-                  : 'text-[#57544F]'
-              }`}
-            >
-              独立风格包 (推荐)
-            </button>
-            <button
-              type="button"
-              onClick={() => setImportMode('collection')}
-              className={`px-2.5 py-1 text-xs rounded-md transition-colors cursor-pointer ${
-                importMode === 'collection'
-                  ? 'bg-[#FFFFFF] text-[#121210] font-medium shadow-xs'
-                  : 'text-[#57544F]'
-              }`}
-            >
-              集合包 (@dicebear/collection)
-            </button>
-          </div>
+          {exportConfig.supportsCollectionImport && (
+            <div className="flex items-center gap-1 p-1 bg-[#F1EFE9] rounded-lg border border-[#E4E2DC]">
+              <button
+                type="button"
+                onClick={() => setImportMode('standalone')}
+                className={`px-2.5 py-1 text-xs rounded-md transition-colors cursor-pointer ${
+                  importMode === 'standalone'
+                    ? 'bg-[#FFFFFF] text-[#121210] font-medium shadow-xs'
+                    : 'text-[#57544F]'
+                }`}
+              >
+                独立风格包 (推荐)
+              </button>
+              <button
+                type="button"
+                onClick={() => setImportMode('collection')}
+                className={`px-2.5 py-1 text-xs rounded-md transition-colors cursor-pointer ${
+                  importMode === 'collection'
+                    ? 'bg-[#FFFFFF] text-[#121210] font-medium shadow-xs'
+                    : 'text-[#57544F]'
+                }`}
+              >
+                集合包 (@dicebear/collection)
+              </button>
+            </div>
+          )}
         </div>
 
         <div className="flex items-center justify-between px-3.5 py-2 bg-[#F1EFE9] rounded-lg border border-[#E4E2DC] text-xs font-mono text-[#121210]">

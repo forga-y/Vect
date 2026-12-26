@@ -14,7 +14,7 @@ class AppErrorBoundary extends Component<{ children: ReactNode }, ErrorBoundaryS
   }
 
   componentDidCatch(error: Error, info: ErrorInfo): void {
-    console.error('DiceBear Atelier render error:', error, info);
+    console.error('VectorKit render error:', error, info);
   }
 
   render() {
@@ -34,7 +34,7 @@ class AppErrorBoundary extends Component<{ children: ReactNode }, ErrorBoundaryS
               }}
               className="px-5 py-2.5 text-sm font-medium text-white bg-[#121210] hover:bg-[#1D4ED8] rounded-xl transition-colors cursor-pointer"
             >
-              返回展陈画廊
+              返回首页
             </button>
           </div>
         </div>

@@ -14,11 +14,24 @@
     "moduleResolution": "bundler",
     "isolatedModules": true,
     "moduleDetection": "force",
+    "resolveJsonModule": true,
     "allowJs": true,
     "jsx": "react-jsx",
     "paths": {
       "@/*": [
         "./*"
+      ],
+      "@character-engine": [
+        "./packages/character-engine/src/index.ts"
+      ],
+      "@character-engine/*": [
+        "./packages/character-engine/src/*"
+      ],
+      "@character-data": [
+        "./packages/character-data/src/index.ts"
+      ],
+      "@character-data/*": [
+        "./packages/character-data/*"
       ]
     },
     "allowImportingTsExtensions": true,

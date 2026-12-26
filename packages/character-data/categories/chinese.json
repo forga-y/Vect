@@ -1,0 +1,8 @@
+{
+  "id": "chinese",
+  "name": "中国风",
+  "englishName": "Chinese Aesthetic",
+  "description": "扎根东方美学与传统衣冠形制的矢量角色大类，涵盖新中式、宋明雅韵、武侠国风等二级子风格体系。",
+  "order": 2,
+  "subStyleIds": ["characterChinese"]
+}

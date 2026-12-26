@@ -1,0 +1,42 @@
+{
+  "id": "characterMori",
+  "categoryId": "natureAndIllustration",
+  "profileId": "mori",
+  "name": "森系自然",
+  "englishName": "Mori / Nature",
+  "shortDesc": "草木大地色 · 植物头冠与精灵耳 · 棉麻宽松层叠",
+  "artDirection": "温和细腻墨线 · 植物生态配饰 · 精灵/旅人层叠剪裁",
+  "curatorialNote": "以林间苔藓、亚麻与橡实色系为核心的自然主义角色风格，默认搭配可切换的精灵尖耳与鹿角花冠/叶环配饰，适合森系少女、森林精灵与自然旅人设定。",
+  "featuredBackground": "ecfdf5",
+  "recommendedSeeds": ["Moss-Elf", "Botanical-Walk", "Fern-Traveler", "Oak-Breeze"],
+  "previewTraits": {
+    "framing": ["figure"],
+    "renderMode": ["characterColor"],
+    "pose": ["walkingStride"],
+    "earStyle": ["elf"],
+    "face": ["elfSlender"],
+    "skinColor": ["fdece2"],
+    "hair": ["moriElfHalfUp"],
+    "hairColor": ["5c3a21"],
+    "eyes": ["moriGentleFawn"],
+    "mouth": ["moriSoftSmile"],
+    "cheek": ["moriFreckleWarm"],
+    "clothing": ["moriTieredDress"],
+    "clothingColor": ["3f6212"],
+    "shoes": ["maryJaneFlats"],
+    "accessories": ["antlerFlowerCrown"],
+    "accessoriesProbability": 100
+  },
+  "visualRules": {
+    "defaultFraming": "figure",
+    "defaultRenderModes": ["characterColor"],
+    "defaultShowGuides": false,
+    "headScale": 0.88,
+    "outlineMode": "ink",
+    "strokeScale": 0.94,
+    "earStyle": "elf",
+    "bodyTypes": ["balanced", "slender", "hourglass", "broad", "relaxed"],
+    "poses": ["standingCalm", "walkingStride", "pocketRelaxed", "handOnHip"],
+    "handGestures": ["auto", "relaxed", "holding"]
+  }
+}

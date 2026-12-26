@@ -1,0 +1,43 @@
+{
+  "id": "characterKoreanChic",
+  "categoryId": "urban",
+  "profileId": "koreanChic",
+  "name": "韩系时尚",
+  "englishName": "Korean Chic",
+  "shortDesc": "清透卧蚕水光妆 · 粗花呢/廓形西装 · 首尔柔和穿搭",
+  "artDirection": "柔和细腻线条 · 水光唇与卧蚕眼神 · 首尔职场名媛与韩剧男主",
+  "curatorialNote": "以首尔现代时装与轻透彩妆为蓝本：提供逗号刘海与空气八字大波浪、清透卧蚕眼妆与玻璃水光唇、以及短款粗花呢、廓形西装与阔腿垂坠西裤。",
+  "featuredBackground": "fff1f2",
+  "recommendedSeeds": ["Hannam-Look", "Seoul-Atelier", "Tweed-Morning", "Comma-Noir"],
+  "previewTraits": {
+    "framing": ["figure"],
+    "renderMode": ["characterColor"],
+    "pose": ["walkingStride"],
+    "face": ["koreanSoftOval"],
+    "skinColor": ["ffffff"],
+    "hair": ["koreanSeeThroughLong"],
+    "hairColor": ["27272a"],
+    "eyes": ["koreanClearAegyo"],
+    "brows": ["naturalArc"],
+    "nose": ["koreanSoftLine"],
+    "mouth": ["koreanDewyTint"],
+    "cheek": ["koreanWaterBlush"],
+    "clothing": ["koreanTweedCropped"],
+    "clothingColor": ["be185d"],
+    "shoes": ["koreanHeelBoots"],
+    "accessories": ["quiltedMiniBag"],
+    "accessoriesProbability": 100
+  },
+  "visualRules": {
+    "defaultFraming": "figure",
+    "defaultRenderModes": ["characterColor"],
+    "defaultShowGuides": false,
+    "headScale": 0.87,
+    "outlineMode": "soft",
+    "strokeScale": 0.88,
+    "earStyle": "human",
+    "bodyTypes": ["balanced", "slender", "hourglass", "broad", "relaxed"],
+    "poses": ["standingCalm", "walkingStride", "pocketRelaxed", "handOnHip"],
+    "handGestures": ["auto", "relaxed", "holding"]
+  }
+}
