@@ -21,17 +21,53 @@
       "@/*": [
         "./*"
       ],
-      "@character-engine": [
-        "./packages/character-engine/src/index.ts"
+      "@vectorkit/vector-core": [
+        "./packages/vector-core/src/index.ts"
       ],
-      "@character-engine/*": [
-        "./packages/character-engine/src/*"
+      "@vectorkit/vector-core/*": [
+        "./packages/vector-core/src/*"
       ],
-      "@character-data": [
-        "./packages/character-data/src/index.ts"
+      "@vectorkit/character-kit": [
+        "./packages/character-kit/src/index.ts"
       ],
-      "@character-data/*": [
-        "./packages/character-data/*"
+      "@vectorkit/character-kit/*": [
+        "./packages/character-kit/src/*"
+      ],
+      "@vectorkit/style-characters": [
+        "./packages/style-characters/src/index.ts"
+      ],
+      "@vectorkit/style-characters/*": [
+        "./packages/style-characters/*"
+      ],
+      "@vectorkit/style-illustrations": [
+        "./packages/style-illustrations/src/index.ts"
+      ],
+      "@vectorkit/style-illustrations/*": [
+        "./packages/style-illustrations/src/*"
+      ],
+      "@vectorkit/style-icons": [
+        "./packages/style-icons/src/index.ts"
+      ],
+      "@vectorkit/style-patterns": [
+        "./packages/style-patterns/src/index.ts"
+      ],
+      "@vectorkit/style-scenes": [
+        "./packages/style-scenes/src/index.ts"
+      ],
+      "@vectorkit/style-badges": [
+        "./packages/style-badges/src/index.ts"
+      ],
+      "@vectorkit/style-pixel": [
+        "./packages/style-pixel/src/index.ts"
+      ],
+      "@vectorkit/style-diagrams": [
+        "./packages/style-diagrams/src/index.ts"
+      ],
+      "@vectorkit/adapter-dicebear": [
+        "./packages/adapter-dicebear/src/index.ts"
+      ],
+      "@vectorkit/adapter-dicebear/*": [
+        "./packages/adapter-dicebear/src/*"
       ]
     },
     "allowImportingTsExtensions": true,

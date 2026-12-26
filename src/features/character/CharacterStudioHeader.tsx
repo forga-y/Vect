@@ -4,8 +4,8 @@ import {
   type CharacterFramingId,
   type CharacterProfileId,
   type RenderMode,
-} from '@character-engine';
-import { CHARACTER_CATEGORIES } from '@character-data';
+} from '@vectorkit/character-kit';
+import { CHARACTER_CATEGORIES } from '@vectorkit/style-characters';
 import { AvatarCanvas } from '../../components/AvatarCanvas';
 import type { CuratedStyleEntry } from '../../types/avatar';
 import { RENDER_FINISH_LABELS } from './characterLabels';

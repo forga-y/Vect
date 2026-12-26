@@ -45,7 +45,8 @@ export function buildModularCodeSnippet(
     }
   }
 
-  return `import { createAvatar } from '@dicebear/core';
+  if (plugin?.source === 'dicebear') {
+    return `import { createAvatar } from '@dicebear/core';
 ${importLine}
 
 const avatar = createAvatar(${exportConfig.varName}, ${JSON.stringify(optionsObj, null, 2)});
@@ -53,6 +54,16 @@ const avatar = createAvatar(${exportConfig.varName}, ${JSON.stringify(optionsObj
 // 输出矢量 SVG 字符串或 Data URI
 const svg = avatar.toString();
 const dataUri = avatar.toDataUri();`;
+  }
+
+  return `import { renderVector } from '@vectorkit/vector-core';
+${importLine}
+
+const result = renderVector(${exportConfig.varName}, ${JSON.stringify(optionsObj, null, 2)});
+
+// 输出独立 SVG 字符串或 Data URI（零第三方头像库依赖）
+const svg = result.svg;
+const dataUri = result.dataUri;`;
 }
 
 export function buildInstallCommand(styleId: SvgStyleId, mode: 'standalone' | 'collection'): string {

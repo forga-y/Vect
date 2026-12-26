@@ -40,7 +40,7 @@ export type LegacyCharacterStyleId =
 export type CharacterStyleId = CanonicalCharacterStyleId | LegacyCharacterStyleId;
 
 /**
- * 通用风格 ID 兼容别名（已开放为 SvgStyleId 字符串联合，不再锁死于 DiceBear 官方枚举）
+ * @deprecated 请直接使用 `SvgStyleId`；保留此兼容别名仅供旧引用过渡。
  */
 export type DiceBearStyleId = SvgStyleId;
 

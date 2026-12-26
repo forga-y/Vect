@@ -38,7 +38,7 @@ export const POETIC_SEEDS: string[] = [
   'Kandinsky',
   'Matisse-Blue',
   'Kyoto-Rain',
-  'atelier-noon',
+  'studio-noon',
   'Solstice',
   'Vesper',
   'Aether',

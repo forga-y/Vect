@@ -1,145 +1,81 @@
-import { createAvatar, type StyleOptions } from '@dicebear/core';
+import { DICEBEAR_STYLE_PACKS } from '@vectorkit/adapter-dicebear';
+import { BADGE_STYLE_PACKS } from '@vectorkit/style-badges';
+import { CHARACTER_STYLE_PACKS } from '@vectorkit/style-characters';
+import { DIAGRAM_STYLE_PACKS } from '@vectorkit/style-diagrams';
+import { ICON_STYLE_PACKS } from '@vectorkit/style-icons';
+import { ILLUSTRATION_STYLE_PACKS } from '@vectorkit/style-illustrations';
+import { PATTERN_STYLE_PACKS } from '@vectorkit/style-patterns';
+import { PIXEL_STYLE_PACKS } from '@vectorkit/style-pixel';
+import { SCENE_STYLE_PACKS } from '@vectorkit/style-scenes';
+import { renderVector, type StylePack, type VectorFrameOptions } from '@vectorkit/vector-core';
 import type {
   AvatarRenderState,
-  BooleanTraitDescriptor,
   CharacterStyleId,
-  ColorTraitDescriptor,
-  IntegerTraitDescriptor,
   ParsedStyleSchema,
-  ProbabilityTraitDescriptor,
-  VariantTraitDescriptor,
 } from '../../types/avatar';
-import { CHARACTER_ENGINE_PLUGINS } from './adapters/characterAdapter';
-import { CUSTOM_SVG_PLUGINS } from './adapters/customSvgAdapter';
-import { DICEBEAR_ADAPTER_PLUGINS } from './adapters/dicebearAdapter';
-import type { StyleRuntimeBundle, SvgStyleCodeExportConfig, SvgStyleId, SvgStylePlugin } from './types';
+import { parseVectorSchema } from './schemaParser';
+import type {
+  StyleRuntimeBundle,
+  SvgStyleCodeExportConfig,
+  SvgStyleId,
+  SvgStylePlugin,
+} from './types';
 
 /**
- * SVG 参数中文字典（用于图形库 Schema 自动解析与属性面板翻译）
- */
-const TRAIT_LABEL_MAP: Record<string, string> = {
-  base: '基础轮廓',
-  body: '身体姿态',
-  clothing: '服饰穿搭',
-  clothingColor: '服饰色调',
-  earrings: '耳饰细节',
-  earringsProbability: '耳饰出现概率',
-  ears: '耳部造型',
-  eyebrows: '眉形神态',
-  eyes: '眼部表情',
-  eyesColor: '瞳色倾向',
-  facialHair: '胡须造型',
-  facialHairProbability: '胡须出现概率',
-  facialHairColor: '胡须发色',
-  face: '面部结构',
-  freckles: '雀斑细节',
-  frecklesProbability: '雀斑概率',
-  glasses: '眼镜配饰',
-  glassesProbability: '眼镜出现概率',
-  glassesColor: '镜框色调',
-  hair: '发型设计',
-  hairColor: '发色选集',
-  hairAccessories: '发饰点缀',
-  hairAccessoriesProbability: '发饰概率',
-  hat: '头饰帽子',
-  hatProbability: '帽子概率',
-  head: '头部结构',
-  accessories: '个性配饰',
-  accessoriesProbability: '配饰出现概率',
-  accessoriesColor: '配饰色彩',
-  mouth: '唇部情绪',
-  mouthColor: '唇色点缀',
-  nose: '鼻部线条',
-  skinColor: '肤色基调',
-  baseColor: '主基调色',
-  backgroundColor: '画布背景色',
-  top: '顶部结构',
-  topProbability: '顶部配件概率',
-  sides: '侧边组件',
-  sidesProbability: '侧边组件概率',
-  texture: '材质肌理',
-  textureProbability: '肌理概率',
-  beard: '络腮胡型',
-  beardProbability: '胡须概率',
-  brows: '眉眼弧度',
-  gesture: '手势动作',
-  gestureProbability: '手势概率',
-  lips: '双唇造型',
-  mustache: '八字胡型',
-  mustacheProbability: '胡须概率',
-  shirt: '上衣款式',
-  shirtColor: '上衣配色',
-  cheek: '腮红细节',
-  cheekProbability: '腮红概率',
-  blush: '红晕细节',
-  blushProbability: '红晕概率',
-  icon: '符号图形',
-  shape1: '主几何形',
-  shape2: '次几何形',
-  shape3: '点缀几何',
-  shape1Color: '主图形色',
-  shape2Color: '次图形色',
-  shape3Color: '点缀图形色',
-  ringColor: '环带色彩',
-  eyesShadowColor: '眼影色',
-  earringColor: '耳饰色彩',
-  hatColor: '帽饰色彩',
-  hairProbability: '头发出现概率',
-  mask: '面具造型',
-  maskProbability: '面具概率',
-  headContrastColor: '头部对比色',
-  inkColor: '线条墨色',
-  accessoryColor: '配饰主色',
-  renderMode: '渲染表现形式（彩稿/白模/线稿）',
-  bodyType: '体态身形比例',
-  bodyScale: '身形宽窄微调 (%)',
-  pose: '人体骨骼姿态',
-  handGesture: '手势表达',
-  spineLean: '脊柱倾角 (°)',
-  armSpread: '臂展角度 (°)',
-  makeup: '面部妆容',
-  shoes: '鞋履搭配',
-  headTilt: '头部倾角 (°)',
-  showGuides: '人体骨骼辅助线',
-  eyeColor: '虹膜色彩',
-  lipColor: '唇膏色调',
-  blushColor: '腮红色调',
-  shoeColor: '鞋履主色',
-};
-
-function formatTraitLabel(key: string): string {
-  if (TRAIT_LABEL_MAP[key]) {
-    return TRAIT_LABEL_MAP[key];
-  }
-  return key
-    .replace(/([A-Z])/g, ' $1')
-    .replace(/^./, (s) => s.toUpperCase())
-    .trim();
-}
-
-/**
- * 统一 SVG 风格插件注册中心（Single Source of Truth）
- * 聚合来源：
- * - 自研通用 SVG 风格（custom-svg）
- * - DiceBear 开源适配器（dicebear）
- * - 内部参数化角色引擎（character-engine）
+ * 统一 StylePack 加载与注册中心（Single Source of Truth）
+ * 架构边界：
+ * - 不再为不同来源在 src/ 维护多套硬编码适配器；
+ * - 所有风格（自研插画、角色风格、DiceBear 社区风格）统一以 @vectorkit/vector-core 的 StylePack 协议载入；
+ * - 未来接入任意外部创作者风格包，只需调用 registerStylePack(pack)。
  */
 const PLUGIN_REGISTRY = new Map<SvgStyleId, SvgStylePlugin>();
 
-/**
- * 动态注册或覆盖风格插件：外部扩展风格包可直接调用此方法挂载，无需修改核心页面代码
- */
+/** 将标准 StylePack 投影为宿主 UI 插件条目并写入注册表 */
+export function registerStylePack(pack: StylePack): void {
+  PLUGIN_REGISTRY.set(pack.id, {
+    id: pack.id,
+    creator: pack.creator,
+    capabilities: pack.capabilities,
+    packageName: pack.packageName,
+    displayName: pack.displayName,
+    zhName: pack.zhName,
+    source: pack.source,
+    sourceLabel: pack.sourceLabel,
+    movement: pack.category,
+    movementLabel: pack.categoryLabel,
+    curatorialNote: pack.description,
+    artDirection: pack.artDirection,
+    recommendedSeeds: pack.recommendedSeeds,
+    featuredBackground: pack.featuredBackground,
+    isNeutralVariant: pack.isNeutralVariant,
+    pairedStyleId: pack.pairedStyleId,
+    isCustomExtension: pack.isCustomExtension,
+    deprecatedAlias: pack.deprecatedAlias,
+    styleModule: pack.generator,
+    codeExport: pack.codeExport,
+  });
+}
+
+/** 兼容直注 SvgStylePlugin 的旧签名 */
 export function registerStylePlugin(plugin: SvgStylePlugin): void {
   PLUGIN_REGISTRY.set(plugin.id, plugin);
 }
 
-// 初始化内置三大来源插件池
-for (const plugin of [
-  ...CHARACTER_ENGINE_PLUGINS,
-  ...CUSTOM_SVG_PLUGINS,
-  ...DICEBEAR_ADAPTER_PLUGINS,
-]) {
-  registerStylePlugin(plugin);
+// 统一加载全部内置与生态 StylePack（零硬编码适配器胶水文件）
+const BUILTIN_STYLE_PACKS: StylePack[] = [
+  ...ILLUSTRATION_STYLE_PACKS,
+  ...CHARACTER_STYLE_PACKS,
+  ...ICON_STYLE_PACKS,
+  ...PATTERN_STYLE_PACKS,
+  ...SCENE_STYLE_PACKS,
+  ...BADGE_STYLE_PACKS,
+  ...PIXEL_STYLE_PACKS,
+  ...DIAGRAM_STYLE_PACKS,
+  ...DICEBEAR_STYLE_PACKS,
+];
+
+for (const pack of BUILTIN_STYLE_PACKS) {
+  registerStylePack(pack);
 }
 
 /** 获取全部已注册插件（含隐藏兼容别名） */
@@ -157,43 +93,55 @@ export function hasStylePlugin(styleId: SvgStyleId): boolean {
   return PLUGIN_REGISTRY.has(styleId);
 }
 
-/** 判断风格是否归属于内部参数化角色引擎 */
+/** 判断风格是否归属于按需启用骨骼角色能力包（character-kit）的风格 */
 export function isCharacterEngineStyleId(styleId: SvgStyleId): styleId is CharacterStyleId {
-  return PLUGIN_REGISTRY.get(styleId)?.source === 'character-engine';
+  return PLUGIN_REGISTRY.get(styleId)?.source === 'character-kit';
 }
 
-/**
- * 获取面向图形库公开展示的通用 SVG 风格（含自研扩展与第三方适配，排除角色引擎及兼容别名）
- */
+/** 获取面向图形库公开展示的通用 SVG 风格（排除角色工作台专属风格及兼容别名） */
 export function getGalleryStylePlugins(): SvgStylePlugin[] {
   return getAllStylePlugins().filter(
-    (plugin) => !plugin.deprecatedAlias && plugin.source !== 'character-engine'
+    (plugin) => !plugin.deprecatedAlias && plugin.source !== 'character-kit'
   );
 }
 
-/**
- * 获取面向图形库的分源分组列表，DiceBear 仅为其中一个可插拔适配源
- */
+/** 获取面向图形库的按来源动态分组列表 */
 export function getUniversalStudioPlugins(): {
   all: SvgStylePlugin[];
-  customSvg: SvgStylePlugin[];
-  dicebear: SvgStylePlugin[];
+  bySource: Array<{
+    source: SvgStylePlugin['source'];
+    label: string;
+    plugins: SvgStylePlugin[];
+  }>;
 } {
   const all = getGalleryStylePlugins();
+  const grouped = new Map<SvgStylePlugin['source'], { label: string; plugins: SvgStylePlugin[] }>();
+  for (const plugin of all) {
+    const existing = grouped.get(plugin.source);
+    if (existing) {
+      existing.plugins.push(plugin);
+    } else {
+      grouped.set(plugin.source, {
+        label: plugin.sourceLabel,
+        plugins: [plugin],
+      });
+    }
+  }
   return {
     all,
-    customSvg: all.filter((p) => p.source === 'custom-svg'),
-    dicebear: all.filter((p) => p.source === 'dicebear'),
+    bySource: Array.from(grouped.entries()).map(([source, value]) => ({
+      source,
+      label: value.label,
+      plugins: value.plugins,
+    })),
   };
 }
 
-/**
- * 获取面向角色引擎的规范角色风格列表（排除 deprecatedAlias，避免彩稿/白模混乱拆分）
- */
+/** 获取面向角色工作台的规范角色风格列表 */
 export function getCharacterEnginePlugins(includeDeprecated = false): SvgStylePlugin[] {
   return getAllStylePlugins().filter(
     (plugin) =>
-      plugin.source === 'character-engine' &&
+      plugin.source === 'character-kit' &&
       (includeDeprecated || !plugin.deprecatedAlias)
   );
 }
@@ -203,9 +151,70 @@ export function getInspectorStylePlugins(): SvgStylePlugin[] {
   return getAllStylePlugins().filter((plugin) => !plugin.deprecatedAlias);
 }
 
-/** 获取运行时渲染包（若未命中则安全回落至默认通用风格） */
+/** 规范 8 大矢量品类域（将历史细分类平滑映射至统一门类） */
+export type VectorDomainId =
+  | 'all'
+  | 'character'
+  | 'illustration'
+  | 'icon'
+  | 'pattern'
+  | 'scene'
+  | 'badge'
+  | 'pixel'
+  | 'diagram';
+
+export const VECTOR_DOMAIN_META: Array<{
+  id: VectorDomainId;
+  label: string;
+  description: string;
+}> = [
+  { id: 'all', label: '全部', description: '统一浏览全部 8 大矢量品类与扩展风格包' },
+  { id: 'character', label: '角色', description: '参数化骨骼角色与人物头像' },
+  { id: 'illustration', label: '插画', description: '高定时装、海报构图、植物静物与手绘插画' },
+  { id: 'icon', label: '图标', description: '网格对齐的线性符号与柔和双色图标' },
+  { id: 'pattern', label: '底纹', description: '无缝织物铺陈、地形等高线与孔版波纹' },
+  { id: 'scene', label: '场景', description: '等距微缩城市、晨暮山脊与背景配图' },
+  { id: 'badge', label: '徽章', description: '金石篆刻朱印与古典盾徽纹章' },
+  { id: 'pixel', label: '像素', description: '严格整数网格精灵与等距体素浮岛' },
+  { id: 'diagram', label: '图表', description: '刻度星盘与正交系统拓扑图形' },
+];
+
+export function resolvePluginDomain(plugin: SvgStylePlugin): Exclude<VectorDomainId, 'all'> {
+  if (plugin.id === 'topoField') return 'pattern';
+  if (plugin.id === 'bauhausPoster') return 'illustration';
+  if (
+    plugin.movement === 'icon' ||
+    plugin.movement === 'pattern' ||
+    plugin.movement === 'scene' ||
+    plugin.movement === 'badge' ||
+    plugin.movement === 'pixel' ||
+    plugin.movement === 'diagram' ||
+    plugin.movement === 'character' ||
+    plugin.movement === 'illustration'
+  ) {
+    return plugin.movement;
+  }
+  if (plugin.movement === 'geometric') return 'pattern';
+  if (plugin.movement === 'editorial' || plugin.movement === 'doodle') return 'illustration';
+  return 'illustration';
+}
+
+/** 面向统一「探索」视图的全量规范风格包（自研原生 8 大类优先，其次社区扩展） */
+export function getUnifiedExplorePlugins(): SvgStylePlugin[] {
+  const rank = (p: SvgStylePlugin) => {
+    if (p.source === 'custom-svg') return 0;
+    if (p.source === 'character-kit') return 1;
+    return 2;
+  };
+  return getInspectorStylePlugins().sort((a, b) => rank(a) - rank(b));
+}
+
+/** 获取运行时渲染包（若未命中则安全回落至默认自研矢量风格） */
 export function getStyleRuntimeBundle(styleId: SvgStyleId): StyleRuntimeBundle {
-  const fallback = PLUGIN_REGISTRY.get('lorelei') ?? getAllStylePlugins()[0];
+  const fallback =
+    PLUGIN_REGISTRY.get('bauhausPoster') ??
+    PLUGIN_REGISTRY.get('notionColor') ??
+    getAllStylePlugins()[0];
   const plugin = PLUGIN_REGISTRY.get(styleId) ?? fallback;
   return {
     id: plugin.id,
@@ -221,168 +230,32 @@ export function getStyleCodeExportConfig(styleId: SvgStyleId): SvgStyleCodeExpor
   if (plugin?.codeExport) {
     return plugin.codeExport;
   }
-  const pkg = plugin?.packageName ?? `@dicebear/${styleId}`;
+  const pkg = plugin?.packageName ?? `@vectorkit/${styleId}`;
   return {
     varName: styleId,
     importPath: pkg,
-    installCommand: `npm install @dicebear/core ${pkg}`,
+    installCommand: `# 使用本地 @vectorkit/vector-core 引擎运行 ${pkg}`,
     supportsCollectionImport: plugin?.source === 'dicebear',
   };
 }
 
-/** 自动解析任意插件声明的 JSON Schema，生成通用控件描述符 */
+/** 自动解析指定插件的 VectorSchema */
 export function parsePluginSchema(styleId: SvgStyleId): ParsedStyleSchema {
   const { schema } = getStyleRuntimeBundle(styleId);
-  const properties = (schema.properties ?? {}) as Record<
-    string,
-    {
-      type?: string;
-      items?: {
-        type?: string;
-        enum?: unknown[];
-        pattern?: string;
-      };
-      default?: unknown;
-      minimum?: number;
-      maximum?: number;
-      enum?: unknown[];
-    }
-  >;
-
-  const variants: VariantTraitDescriptor[] = [];
-  const colors: ColorTraitDescriptor[] = [];
-  const probabilities: ProbabilityTraitDescriptor[] = [];
-  const integers: IntegerTraitDescriptor[] = [];
-  const booleans: BooleanTraitDescriptor[] = [];
-
-  for (const [key, prop] of Object.entries(properties)) {
-    if (key === 'backgroundColor' || key === 'backgroundType' || key === 'backgroundRotation') {
-      continue;
-    }
-
-    if (
-      prop.type === 'array' &&
-      prop.items?.type === 'string' &&
-      Array.isArray(prop.items.enum) &&
-      prop.items.enum.length > 1
-    ) {
-      const options = prop.items.enum.map(String);
-      const defaultOptions = Array.isArray(prop.default)
-        ? prop.default.map(String)
-        : options;
-      variants.push({
-        key,
-        label: formatTraitLabel(key),
-        options,
-        defaultOptions,
-      });
-      continue;
-    }
-
-    if (
-      prop.type === 'array' &&
-      prop.items?.type === 'string' &&
-      typeof prop.items.pattern === 'string' &&
-      prop.items.pattern.includes('a-fA-F0-9')
-    ) {
-      const presets = Array.isArray(prop.default)
-        ? prop.default.map(String).filter((c) => c !== 'transparent')
-        : [];
-      colors.push({
-        key,
-        label: formatTraitLabel(key),
-        presets,
-      });
-      continue;
-    }
-
-    if (prop.type === 'integer') {
-      if (key.toLowerCase().includes('probability')) {
-        probabilities.push({
-          key,
-          label: formatTraitLabel(key),
-          defaultValue: typeof prop.default === 'number' ? prop.default : 50,
-          min: typeof prop.minimum === 'number' ? prop.minimum : 0,
-          max: typeof prop.maximum === 'number' ? prop.maximum : 100,
-        });
-      } else if (
-        key !== 'rotate' &&
-        key !== 'scale' &&
-        key !== 'radius' &&
-        key !== 'translateX' &&
-        key !== 'translateY' &&
-        key !== 'size'
-      ) {
-        integers.push({
-          key,
-          label: formatTraitLabel(key),
-          defaultValue: typeof prop.default === 'number' ? prop.default : 0,
-          min: typeof prop.minimum === 'number' ? prop.minimum : -15,
-          max: typeof prop.maximum === 'number' ? prop.maximum : 15,
-        });
-      }
-      continue;
-    }
-
-    if (prop.type === 'boolean' && key !== 'flip' && key !== 'clip' && key !== 'randomizeIds') {
-      booleans.push({
-        key,
-        label: formatTraitLabel(key),
-        defaultValue: typeof prop.default === 'boolean' ? prop.default : false,
-      });
-    }
-  }
-
-  let combinations = 1;
-  for (const v of variants) {
-    combinations *= Math.max(1, v.options.length);
-  }
-  const totalCombinationsLabel =
-    variants.length === 0
-      ? '算法确定性生成'
-      : combinations > 1_000_000_000
-      ? `${(combinations / 1_000_000_000).toFixed(1)}B+ 组合`
-      : combinations > 1_000_000
-      ? `${(combinations / 1_000_000).toFixed(1)}M+ 组合`
-      : combinations > 1_000
-      ? `${Math.round(combinations / 1_000)}K+ 组合`
-      : `${combinations} 种组合`;
-
-  return {
-    variants,
-    colors,
-    probabilities,
-    integers,
-    booleans,
-    totalCombinationsLabel,
-  };
+  return parseVectorSchema(schema);
 }
 
-/** 统一 SVG 渲染入口：通过注册中心调度插件并输出标准矢量与 Data URI */
+/** 统一矢量渲染入口：基于 @vectorkit/vector-core 的 renderVector 调度任意 StylePack */
 export function renderPluginAvatar(
   styleId: SvgStyleId,
-  options: StyleOptions<Record<string, unknown>>
+  options: Record<string, unknown> & VectorFrameOptions
 ): {
   svg: string;
   dataUri: string;
   extra: Record<string, unknown>;
 } {
   const { style } = getStyleRuntimeBundle(styleId);
-  const cleaned: Record<string, unknown> = {};
-
-  for (const [key, value] of Object.entries(options)) {
-    if (value === undefined || value === null) continue;
-    if (Array.isArray(value) && value.length === 0) continue;
-    cleaned[key] = value;
-  }
-
-  const avatar = createAvatar(style, cleaned as StyleOptions<Record<string, unknown>>);
-  const json = avatar.toJson();
-  return {
-    svg: json.svg,
-    dataUri: avatar.toDataUri(),
-    extra: json.extra,
-  };
+  return renderVector(style, options);
 }
 
 /** 根据标准化渲染状态对象渲染矢量输出 */

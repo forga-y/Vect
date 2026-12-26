@@ -6,17 +6,17 @@ import {
   type HandGestureId,
   type PoseId,
   type RenderMode,
-} from '@character-engine';
+} from '@vectorkit/character-kit';
 import {
   CHARACTER_GENRE_LIST,
   CHARACTER_SUB_STYLE_MAP,
   CHARACTER_SUB_STYLES,
   getAssetLabelMap,
-} from '@character-data';
+} from '@vectorkit/style-characters';
 import type { CanonicalCharacterStyleId, CharacterStyleId } from '../../types/avatar';
 
 /**
- * 底层资产中文标签映射：直接由 `@character-data` 的 Manifest 单一数据源派生，
+ * 底层资产中文标签映射：直接由 `@vectorkit/style-characters` 的 Manifest 单一数据源派生，
  * 新增发型/服饰/五官/配饰只需在 assets.manifest.json 中登记即可自动生效。
  */
 export const FACE_LABELS: Record<string, string> = getAssetLabelMap('face');
@@ -173,7 +173,7 @@ export function resolveCharacterConfigFromStyleId(
 }
 
 /**
- * 风格优先映射：基于 `@character-data` 的 CHARACTER_GENRE_LIST 动态查表反推 styleId，
+ * 风格优先映射：基于 `@vectorkit/style-characters` 的 CHARACTER_GENRE_LIST 动态查表反推 styleId，
  * 支持无缝扩展第 N 套新画风，无需修改 switch/if 分支。
  */
 export function resolveStyleIdFromCharacterConfig(params: {

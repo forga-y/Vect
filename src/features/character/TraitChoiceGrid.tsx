@@ -1,4 +1,5 @@
 import { Lock, Unlock } from 'lucide-react';
+import { getHiddenTraits, getOptionConstraint } from '../../utils/inspectorConfig';
 
 interface TraitChoiceGridProps {
   label: string;
@@ -14,7 +15,7 @@ interface TraitChoiceGridProps {
 }
 
 /**
- * 角色部件特征单选网格（支持「随种子自动 / 手动固定 / 单部位锁定」）
+ * 角色部件特征单选网格（支持「随种子自动 / 手动固定 / 单部位锁定 / 动态规则裁剪」）
  */
 export function TraitChoiceGrid({
   label,
@@ -28,6 +29,20 @@ export function TraitChoiceGrid({
   onChangeTrait,
   onToggleLock,
 }: TraitChoiceGridProps) {
+  const hiddenTraits = getHiddenTraits(resolvedExtra);
+  if (hiddenTraits.has(traitKey)) {
+    return null;
+  }
+
+  const visibleOptions = options.filter((opt) => {
+    const constraint = getOptionConstraint(resolvedExtra, traitKey, opt);
+    return constraint?.allowed !== false;
+  });
+
+  if (visibleOptions.length === 0) {
+    return null;
+  }
+
   const selected = Array.isArray(traits[traitKey]) ? (traits[traitKey] as string[])[0] : undefined;
   const resolved =
     typeof resolvedExtra[traitKey] === 'string' ? (resolvedExtra[traitKey] as string) : undefined;
@@ -39,7 +54,7 @@ export function TraitChoiceGrid({
         compact ? 'space-y-2' : 'space-y-2 pb-4 border-b border-[#E4E2DC] last:border-b-0'
       }
     >
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
           <span className="text-sm font-medium text-[#121210] whitespace-nowrap">{label}</span>
           {effective && (
@@ -80,7 +95,7 @@ export function TraitChoiceGrid({
       </div>
 
       <div className="flex flex-wrap gap-1.5">
-        {options.map((opt) => {
+        {visibleOptions.map((opt) => {
           const isManual = selected === opt;
           const isSeedPicked = !selected && resolved === opt;
           return (

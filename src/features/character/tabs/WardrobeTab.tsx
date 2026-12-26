@@ -1,12 +1,13 @@
-import type { RenderMode } from '@character-engine';
+import type { RenderMode } from '@vectorkit/character-kit';
 import {
   ALL_CHARACTER_CLOTHINGS,
   ALL_CHARACTER_SHOES,
   type CharacterProfileConfig,
-} from '@character-data';
+} from '@vectorkit/style-characters';
 import { CharacterSwatchRow } from '../CharacterSwatchRow';
 import { CLOTHING_LABELS, SHOE_LABELS } from '../characterLabels';
 import { TraitChoiceGrid } from '../TraitChoiceGrid';
+import { getHiddenTraits } from '../../../utils/inspectorConfig';
 
 interface WardrobeTabProps {
   profilePool: CharacterProfileConfig;
@@ -105,7 +106,7 @@ export function WardrobeTab({
         onToggleLock={onToggleLock}
       />
 
-      {activeMode === 'characterColor' && (
+      {activeMode === 'characterColor' && !getHiddenTraits(resolvedExtra).has('shoeColor') && (
         <CharacterSwatchRow
           label="鞋履配色"
           colors={profilePool.shoeColors}

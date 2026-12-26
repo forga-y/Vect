@@ -1,11 +1,13 @@
 import { Lock, Unlock } from 'lucide-react';
-import type { BodyBuildId, PoseId } from '@character-engine';
+import type { BodyBuildId, PoseId } from '@vectorkit/character-kit';
 import {
   ALL_BODY_BUILDS,
   STANDARD_CHARACTER_POSES,
   STANDARD_HAND_GESTURES,
-} from '@character-data';
+} from '@vectorkit/style-characters';
 import type { AvatarCoreOptions } from '../../../types/avatar';
+import { parseRigBinding } from '../../../utils/inspectorConfig';
+import { RigBindingCard } from '../../studio/RigBindingCard';
 import {
   BODY_BUILD_LABELS,
   HAND_GESTURE_LABELS,
@@ -48,6 +50,8 @@ export function BodyAndPoseTab({
   onChangeTrait,
   onToggleLock,
 }: BodyAndPoseTabProps) {
+  const rigBinding = parseRigBinding(resolvedExtra);
+
   return (
     <div className="space-y-5">
       {/* 体态身形比例 */}
@@ -320,6 +324,8 @@ export function BodyAndPoseTab({
           </button>
         </div>
       </div>
+
+      {rigBinding && <RigBindingCard rigBinding={rigBinding} />}
     </div>
   );
 }

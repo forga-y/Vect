@@ -22,8 +22,8 @@ import type {
   CharacterProfileId,
   PoseId,
   RenderMode,
-} from '@character-engine';
-import { CHARACTER_PROFILES } from '@character-data';
+} from '@vectorkit/character-kit';
+import { CHARACTER_PROFILES } from '@vectorkit/style-characters';
 import type { AvatarCoreOptions, CharacterStyleId } from '../types/avatar';
 import { buildModularCodeSnippet } from '../utils/codeSnippets';
 

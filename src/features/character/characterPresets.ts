@@ -1,5 +1,5 @@
-import type { CharacterProfileId, RenderMode, SubStyleConfig } from '@character-engine';
-import { CHARACTER_CATEGORIES, CHARACTER_SUB_STYLES } from '@character-data';
+import type { CharacterProfileId, RenderMode, SubStyleConfig } from '@vectorkit/character-kit';
+import { CHARACTER_CATEGORIES, CHARACTER_SUB_STYLES } from '@vectorkit/style-characters';
 import type { AvatarRenderState, CanonicalCharacterStyleId } from '../../types/avatar';
 import { RENDER_FINISH_LABELS } from './characterLabels';
 
@@ -52,7 +52,7 @@ function buildPresetFromSubStyle(sub: SubStyleConfig): CharacterStylePreset {
   };
 }
 
-/** 由 `@character-data` 的 CHARACTER_SUB_STYLES 自动投影生成，扩展新风格零前端改造成本 */
+/** 由 `@vectorkit/style-characters` 的 CHARACTER_SUB_STYLES 自动投影生成，扩展新风格零前端改造成本 */
 export const CHARACTER_STYLE_PRESETS: CharacterStylePreset[] =
   CHARACTER_SUB_STYLES.map(buildPresetFromSubStyle);
 

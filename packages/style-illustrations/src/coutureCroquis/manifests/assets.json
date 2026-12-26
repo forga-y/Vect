@@ -1,0 +1,130 @@
+{
+  "rigId": "croquis-10h-v1",
+  "styleId": "coutureCroquis",
+  "outfitSets": [
+    {
+      "id": "cloudCapeMamian",
+      "name": "玄帽云肩 · 织锦披肩马面裙",
+      "renderType": "posed-svg",
+      "allowedPoses": ["contrapposto", "serenePoise"],
+      "defaultColorway": "inkGold",
+      "defaultHeadwear": "wideBrimHat",
+      "compatibleHeadwear": ["wideBrimHat", "hairpinChignon", "sideUpdo", "pearlHeadband"],
+      "defaultShoe": "silkEmbroideredFlat",
+      "compatibleShoes": ["silkEmbroideredFlat", "maryJaneBlock", "stilettoPump", "ankleBoot"],
+      "coversSlots": ["bodice", "collar", "outerwear", "skirt"],
+      "occludesBody": ["shoulders", "upperArms", "upperThighs"],
+      "occupiedZones": [],
+      "allowProps": ["none"],
+      "rightHandVisible": false,
+      "leftHandVisible": false
+    },
+    {
+      "id": "azureFurPleat",
+      "name": "霁蓝皮草翻领大衣 · 放射百褶",
+      "renderType": "posed-svg",
+      "allowedPoses": ["contrapposto", "serenePoise"],
+      "defaultColorway": "azureIvory",
+      "defaultHeadwear": "waveBob",
+      "compatibleHeadwear": ["waveBob", "sideUpdo", "pearlHeadband", "bobGinger"],
+      "defaultShoe": "ankleBoot",
+      "compatibleShoes": ["ankleBoot", "stilettoPump", "maryJaneBlock", "silkEmbroideredFlat"],
+      "coversSlots": ["bodice", "collar", "outerwear", "skirt"],
+      "occludesBody": ["shoulders", "upperArms", "upperThighs"],
+      "occupiedZones": [],
+      "allowProps": ["none", "silkClutch"],
+      "rightHandVisible": false,
+      "leftHandVisible": true
+    },
+    {
+      "id": "scallopMermaid",
+      "name": "扇贝折纸云领 · 云纹鱼尾拖尾",
+      "renderType": "posed-svg",
+      "allowedPoses": ["contrapposto", "serenePoise", "gracefulHold"],
+      "defaultColorway": "noirIce",
+      "defaultHeadwear": "sideUpdo",
+      "compatibleHeadwear": ["sideUpdo", "hairpinChignon", "waveBob", "pearlHeadband"],
+      "defaultShoe": "stilettoPump",
+      "compatibleShoes": ["stilettoPump", "strappySandal", "maryJaneBlock"],
+      "coversSlots": ["bodice", "collar", "outerwear", "skirt"],
+      "occludesBody": ["upperThighs"],
+      "occupiedZones": ["backUpperHalo"],
+      "allowProps": ["none", "foldingFan", "silkClutch"],
+      "rightHandVisible": true,
+      "leftHandVisible": true
+    },
+    {
+      "id": "mossVelvetFeather",
+      "name": "淡青金绣羽绒袖 · 丝绒垂坠蓬裙",
+      "renderType": "posed-svg",
+      "allowedPoses": ["contrapposto", "serenePoise", "gracefulHold"],
+      "defaultColorway": "mossBlush",
+      "defaultHeadwear": "bobGinger",
+      "compatibleHeadwear": ["bobGinger", "waveBob", "sideUpdo", "hairpinChignon"],
+      "defaultShoe": "maryJaneBlock",
+      "compatibleShoes": ["maryJaneBlock", "silkEmbroideredFlat", "stilettoPump", "strappySandal"],
+      "coversSlots": ["bodice", "collar", "outerwear", "skirt"],
+      "occludesBody": ["shoulders", "upperArms", "upperThighs"],
+      "occupiedZones": [],
+      "allowProps": ["none", "foldingFan", "inkParasol"],
+      "rightHandVisible": true,
+      "leftHandVisible": false
+    }
+  ],
+  "headwear": [
+    {
+      "id": "wideBrimHat",
+      "name": "玄黑宽檐礼帽",
+      "renderType": "socket-template",
+      "anchor": "head",
+      "requiresClearZones": ["backUpperHalo"]
+    },
+    { "id": "waveBob", "name": "复古手推波浪发", "renderType": "socket-template", "anchor": "head" },
+    { "id": "sideUpdo", "name": "古典偏低发髻", "renderType": "socket-template", "anchor": "head" },
+    { "id": "bobGinger", "name": "摩登橘棕鲍伯", "renderType": "socket-template", "anchor": "head" },
+    { "id": "hairpinChignon", "name": "新中式玉簪云髻", "renderType": "socket-template", "anchor": "head" },
+    { "id": "pearlHeadband", "name": "珍珠发箍长卷", "renderType": "socket-template", "anchor": "head" }
+  ],
+  "shoes": [
+    { "id": "silkEmbroideredFlat", "name": "新中式云纹绣履", "renderType": "socket-template", "anchor": "ankleLR" },
+    { "id": "stilettoPump", "name": "细跟尖头高跟鞋", "renderType": "socket-template", "anchor": "ankleLR" },
+    { "id": "maryJaneBlock", "name": "复古玛丽珍方头鞋", "renderType": "socket-template", "anchor": "ankleLR" },
+    { "id": "ankleBoot", "name": "极简及踝短靴", "renderType": "socket-template", "anchor": "ankleLR" },
+    { "id": "strappySandal", "name": "绕踝细带高跟凉鞋", "renderType": "socket-template", "anchor": "ankleLR" }
+  ],
+  "props": [
+    {
+      "id": "none",
+      "name": "空手无道具",
+      "renderType": "socket-template",
+      "anchor": "none",
+      "requiresHand": null,
+      "allowedPoses": ["contrapposto", "serenePoise", "gracefulHold"]
+    },
+    {
+      "id": "foldingFan",
+      "name": "水墨折扇",
+      "renderType": "socket-template",
+      "anchor": "wristR",
+      "requiresHand": "right",
+      "allowedPoses": ["gracefulHold"]
+    },
+    {
+      "id": "silkClutch",
+      "name": "云纹手包",
+      "renderType": "socket-template",
+      "anchor": "wristL",
+      "requiresHand": "left",
+      "allowedPoses": ["contrapposto", "serenePoise"]
+    },
+    {
+      "id": "inkParasol",
+      "name": "油纸花伞",
+      "renderType": "socket-template",
+      "anchor": "wristR",
+      "requiresHand": "right",
+      "allowedPoses": ["gracefulHold"],
+      "requiresClearZones": ["backUpperHalo"]
+    }
+  ]
+}

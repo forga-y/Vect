@@ -1,6 +1,6 @@
 # 角色引擎可扩展架构规范与演进路线图
 
-> 目标：确保后续扩展 **3~10 套全新画风大类/子风格**、**动态灵活姿态库** 与 **分层换装系统** 时，只增量维护 `@character-data` 数据包，**无需修改 `@character-engine` 核心算法或前端 UI 组件**。
+> 目标：确保后续扩展 **3~10 套全新画风大类/子风格**、**动态灵活姿态库** 与 **分层换装系统** 时，只增量维护 `@vectorkit/style-characters` 数据包，**无需修改 `@vectorkit/character-kit` 核心算法或前端 UI 组件**。
 
 ---
 
@@ -12,14 +12,14 @@ src/ (React Web 应用层)
   └── features/character/      # 纯数据驱动 UI（读 Category / SubStyle / Manifest 渲染控件）
          │
          ▼
-packages/character-data/       # 纯数据与素材层（零 React、零逻辑分支）
+packages/style-characters/       # 纯数据与素材层（零 React、零逻辑分支）
   ├── categories/*.json        # 一级风格分类（浏览导航：现代都市 / 中国风 / 二次元…）
   ├── styles/<cat>/<sub>/      # 二级具体风格（style.json / palette.json / compatibility.json）
   ├── manifests/               # 资产总清单（ID、中文名、插槽、锚点、行为标记、许可信息）
   └── assets/                  # 混合资产库（参数化 TS 蓝图 + 声明式 SVG 模板）
          │
          ▼
-packages/character-engine/     # 独立纯 TS 角色生成引擎（零 React、零具体资产 ID）
+packages/character-kit/     # 独立纯 TS 角色生成引擎（零 React、零具体资产 ID）
   ├── core/                    # 调色板 Token 解析
   ├── geometry/                # 数学工具 & 正交相机映射
   ├── pose/                    # 骨骼度量、二段式 IK、注册式 PosePresetSpec、 articulated 手部
@@ -107,14 +107,14 @@ packages/character-engine/     # 独立纯 TS 角色生成引擎（零 React、�
 ## 三、扩展新风格、新姿态与新换装的标准 SOP
 
 ### 场景 1：新增一套二级风格（如「二次元 · 日系校园」）
-1. 若无对应一级分类，在 `packages/character-data/categories/` 新增 `anime.json`。
-2. 在 `packages/character-data/styles/anime/campus/` 新增 `style.json`、`palette.json`、`compatibility.json`。
-3. 新增该风格的 SVG 模板或服饰蓝图到 `packages/character-data/assets/styles/anime/`。
+1. 若无对应一级分类，在 `packages/style-characters/categories/` 新增 `anime.json`。
+2. 在 `packages/style-characters/styles/anime/campus/` 新增 `style.json`、`palette.json`、`compatibility.json`。
+3. 新增该风格的 SVG 模板或服饰蓝图到 `packages/style-characters/assets/styles/anime/`。
 4. 在 `manifests/assets.manifest.json` 登记新素材与对应 `subStyles`。
 5. 执行 `npx tsx scripts/validate-assets.ts && npx tsx scripts/validate-styles.ts` 验证闭环；**UI 工坊与画廊会自动读取并渲染，无需修改前端组件判断分支**。
 
 ### 场景 2：新增一套骨骼姿态（如「礼仪拱手 / 盘坐 / 持剑」）
-1. 在 `packages/character-engine/src/pose/posePresets.ts` 注册新的 `PosePresetSpec`（声明脊柱角、骨盆偏移、双臂肘/腕目标或角度、手型默认与双脚站位）。
+1. 在 `packages/character-kit/src/pose/posePresets.ts` 注册新的 `PosePresetSpec`（声明脊柱角、骨盆偏移、双臂肘/腕目标或角度、手型默认与双脚站位）。
 2. 在 `SubStyleConfig.visualRules.poses` 中启用该姿态 ID 即可被引擎校验与工作台渲染。
 
 ### 场景 3：向独立「上装 + 下装 + 外套」多层换装演进

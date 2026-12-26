@@ -1,27 +1,21 @@
-import { Menu, X } from 'lucide-react';
+import { Menu, Search, X } from 'lucide-react';
 import { useState } from 'react';
 import { useAppRouter } from '../app/RouterProvider';
-import {
-  getUniversalStudioPlugins,
-  isCharacterEngineStyleId,
-} from '../lib/styleEngine';
 import type { AppPage } from '../types/navigation';
 
 const NAV_ITEMS: { page: AppPage; label: string }[] = [
-  { page: 'character', label: '角色' },
-  { page: 'studio', label: '图形库' },
+  { page: 'explore', label: '探索' },
+  { page: 'studio', label: '编辑器' },
   { page: 'architecture', label: '架构' },
-  { page: 'archive', label: '已保存' },
+  { page: 'archive', label: '收藏' },
 ];
 
 export function TopBar() {
   const {
     route,
     activeStudioState,
-    activeCharacterState,
     navigate,
-    openInStudio,
-    inspireCharacter,
+    openCommandPalette,
   } = useAppRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -31,45 +25,22 @@ export function TopBar() {
       navigate({ page: 'studio', styleId: activeStudioState.styleId });
       return;
     }
-    if (page === 'character') {
-      navigate({ page: 'character', styleId: activeCharacterState.styleId });
-      return;
-    }
     navigate({ page });
-  };
-
-  const handleInspireClick = () => {
-    setMobileOpen(false);
-    if (
-      route.page === 'character' ||
-      (route.page === 'monograph' && route.styleId && isCharacterEngineStyleId(route.styleId))
-    ) {
-      inspireCharacter();
-      return;
-    }
-    const universalPool = getUniversalStudioPlugins().all;
-    const randomStyle =
-      universalPool[Math.floor(Math.random() * universalPool.length)] ?? universalPool[0];
-    const randomSeed =
-      randomStyle.recommendedSeeds[
-        Math.floor(Math.random() * randomStyle.recommendedSeeds.length)
-      ] ?? 'Studio';
-    openInStudio(randomStyle.id, `${randomSeed}-${Math.floor(Math.random() * 90 + 10)}`);
   };
 
   return (
     <header className="sticky top-0 z-30 bg-[#F8F7F4]/95 backdrop-blur-sm border-b border-[#E4E2DC]">
-      <div className="max-w-[1280px] mx-auto px-6 h-16 flex items-center justify-between gap-8">
+      <div className="max-w-[1360px] mx-auto px-6 h-16 flex items-center justify-between gap-8">
         {/* Zone 1: Single-line Brand Wordmark */}
         <button
           type="button"
-          onClick={() => handleNavClick('character')}
+          onClick={() => handleNavClick('explore')}
           className="font-editorial text-xl font-semibold tracking-tight text-[#121210] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1D4ED8]"
         >
           VectorKit
         </button>
 
-        {/* Zone 2: 4 Clean Single-Line Navigation Links */}
+        {/* Zone 2: 4 Unified Single-Line Navigation Links */}
         <nav
           aria-label="主导航"
           className="hidden md:flex items-center gap-8 text-sm font-medium"
@@ -77,11 +48,8 @@ export function TopBar() {
           {NAV_ITEMS.map((item) => {
             const isActive =
               route.page === item.page ||
-              (route.page === 'monograph' &&
-                item.page ===
-                  (route.styleId && isCharacterEngineStyleId(route.styleId)
-                    ? 'character'
-                    : 'studio'));
+              (item.page === 'explore' && route.page === 'monograph') ||
+              (item.page === 'studio' && route.page === 'character');
             return (
               <button
                 key={item.page}
@@ -105,14 +73,16 @@ export function TopBar() {
           })}
         </nav>
 
-        {/* Zone 3: Single Primary Action */}
+        {/* Zone 3: Single Primary Action (Command Palette Trigger) */}
         <div className="flex items-center gap-3 shrink-0">
           <button
             type="button"
-            onClick={handleInspireClick}
-            className="hidden sm:inline-flex items-center justify-center px-4 py-2 text-sm font-medium text-white bg-[#121210] hover:bg-[#1D4ED8] rounded-lg transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8]"
+            onClick={openCommandPalette}
+            className="hidden sm:inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-[#121210] bg-[#FFFFFF] border border-[#E4E2DC] hover:border-[#121210] rounded-lg transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8]"
           >
-            随机生成
+            <Search className="w-3.5 h-3.5 text-[#57544F]" aria-hidden="true" />
+            <span>搜索风格</span>
+            <span className="font-mono text-[11px] text-[#8A857C]">⌘K</span>
           </button>
 
           <button
@@ -149,10 +119,13 @@ export function TopBar() {
           })}
           <button
             type="button"
-            onClick={handleInspireClick}
+            onClick={() => {
+              setMobileOpen(false);
+              openCommandPalette();
+            }}
             className="w-full mt-2 px-4 py-2.5 text-sm font-medium text-white bg-[#121210] rounded-lg cursor-pointer"
           >
-            随机生成
+            搜索风格 ⌘K
           </button>
         </div>
       )}

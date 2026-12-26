@@ -1,5 +1,6 @@
 import { CURATED_ART_PALETTES } from '../../data/stylesCatalog';
 import type { ColorTraitDescriptor, DynamicStyleOptions } from '../../types/avatar';
+import { getHiddenTraits } from '../../utils/inspectorConfig';
 
 interface ColorPalettePickerProps {
   backgroundColor: string[];
@@ -7,6 +8,7 @@ interface ColorPalettePickerProps {
   backgroundRotation: number;
   styleColors: ColorTraitDescriptor[];
   traits: DynamicStyleOptions;
+  resolvedExtra?: Record<string, unknown>;
   onChangeBackground: (colors: string[]) => void;
   onChangeBackgroundType: (type: ('solid' | 'gradientLinear')[], rotation: number) => void;
   onChangeTrait: (key: string, value: unknown) => void;
@@ -18,11 +20,14 @@ export function ColorPalettePicker({
   backgroundRotation,
   styleColors,
   traits,
+  resolvedExtra,
   onChangeBackground,
   onChangeBackgroundType,
   onChangeTrait,
 }: ColorPalettePickerProps) {
   const isGradient = backgroundType[0] === 'gradientLinear';
+  const hiddenTraits = getHiddenTraits(resolvedExtra);
+  const visibleColors = styleColors.filter((c) => !hiddenTraits.has(c.key));
 
   return (
     <div className="space-y-6">
@@ -120,7 +125,7 @@ export function ColorPalettePicker({
       </div>
 
       {/* Style-Specific Color Tokens */}
-      {styleColors.map((colorTrait) => {
+      {visibleColors.map((colorTrait) => {
         const current = Array.isArray(traits[colorTrait.key])
           ? (traits[colorTrait.key] as string[])[0]
           : undefined;

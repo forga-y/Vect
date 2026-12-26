@@ -1,11 +1,11 @@
 import {
   validateAssetManifest,
   validateRegistryCompleteness,
-} from '@character-engine';
+} from '@vectorkit/character-kit';
 import {
   CHARACTER_ASSET_MANIFEST,
   DEFAULT_CHARACTER_REGISTRY,
-} from '@character-data';
+} from '@vectorkit/style-characters';
 
 /**
  * 工程校验脚本：验证底层 SVG 素材清单（Manifest）唯一性、插槽规范性及渲染器完备性
@@ -23,7 +23,7 @@ function main() {
     bySlot.set(item.slot, (bySlot.get(item.slot) ?? 0) + 1);
   }
 
-  console.log('=== @character-data 素材清单校验 ===');
+  console.log('=== @vectorkit/style-characters 素材清单校验 ===');
   console.log(`总计登记素材条目: ${CHARACTER_ASSET_MANIFEST.length}`);
   for (const [slot, count] of bySlot.entries()) {
     console.log(`  - ${slot}: ${count}`);

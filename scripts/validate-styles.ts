@@ -1,12 +1,12 @@
 import {
   validateCategoryConfigs,
   validateSubStyleConfigs,
-} from '@character-engine';
+} from '@vectorkit/character-kit';
 import {
   CHARACTER_ASSET_MANIFEST,
   CHARACTER_CATEGORIES,
   CHARACTER_SUB_STYLES,
-} from '@character-data';
+} from '@vectorkit/style-characters';
 
 /**
  * 工程校验脚本：验证一级风格分类、二级具体风格 JSON 配置、色板与兼容矩阵引用完整性
@@ -23,7 +23,7 @@ function main() {
   const errors = [...catRes.errors, ...subRes.errors];
   const warnings = [...catRes.warnings, ...subRes.warnings];
 
-  console.log('=== @character-data 三级风格体系校验 ===');
+  console.log('=== @vectorkit/style-characters 三级风格体系校验 ===');
   console.log(`一级风格分类 (${CHARACTER_CATEGORIES.length}):`);
   for (const cat of CHARACTER_CATEGORIES) {
     console.log(`  - [${cat.id}] ${cat.name} (${cat.englishName}) -> ${cat.subStyleIds.join(', ')}`);

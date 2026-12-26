@@ -1,4 +1,9 @@
-import type { Style, StyleMeta, StyleSchema } from '@dicebear/core';
+import type {
+  StylePackCapability,
+  VectorGenerator,
+  VectorMeta,
+  VectorSchema,
+} from '@vectorkit/vector-core';
 
 /**
  * 通用矢量风格 ID（开放字符串联合，不锁死具体第三方实现，便于扩展任意 SVG 插件）
@@ -6,20 +11,26 @@ import type { Style, StyleMeta, StyleSchema } from '@dicebear/core';
 export type SvgStyleId = string;
 
 /**
- * 风格来源分类：区分开源第三方适配（如 DiceBear）、自研通用 SVG 风格、以及内部参数化角色引擎
+ * 风格来源分类：区分自研通用 SVG 风格、第三方开源适配（如 DiceBear）、以及内部参数化角色引擎
  */
-export type SvgStyleProviderSource = 'custom-svg' | 'dicebear' | 'character-engine';
+export type SvgStyleProviderSource = 'custom-svg' | 'dicebear' | 'character-kit';
 
 /**
  * 图形库分类筛选维度
  */
 export type MovementId =
   | 'all'
-  | 'editorial'
   | 'character'
+  | 'illustration'
+  | 'icon'
+  | 'pattern'
+  | 'scene'
+  | 'badge'
+  | 'pixel'
+  | 'diagram'
+  | 'editorial'
   | 'doodle'
-  | 'geometric'
-  | 'pixel';
+  | 'geometric';
 
 /**
  * 代码导出配置：声明每个插件在工程片段中的安装方式与导入路径
@@ -32,16 +43,22 @@ export interface SvgStyleCodeExportConfig {
 }
 
 /**
- * 统一 SVG 风格插件契约（Single Source of Truth）
- * 新增任意 SVG 风格包时，只需提供符合该契约的插件定义并注册至适配器即可，无需散改多处映射表。
+ * 统一 SVG 风格插件契约（基于零依赖 @vectorkit/vector-core 的 VectorGenerator 与 StylePack）
+ * 新增任意创作者风格包时，只需提供标准 StylePack 并经 registerStylePack() 挂载。
  */
-export interface SvgStylePlugin<TOptions extends Record<string, unknown> = Record<string, unknown>> {
+export interface SvgStylePlugin<
+  TOptions extends object = Record<string, unknown>,
+> {
   id: SvgStyleId;
+  /** 创作者或工作室名称（来自 StylePack 清单） */
+  creator?: string;
+  /** 该风格按需依赖的可选底层能力（如 rig / manifest / patterns / filters） */
+  capabilities?: StylePackCapability[];
   packageName: string;
   displayName: string;
   zhName: string;
   source: SvgStyleProviderSource;
-  /** 面向界面的简明来源标识，如「自研 SVG」「DiceBear 适配」「角色引擎」 */
+  /** 面向界面的简明来源标识，如「自研 SVG」「DiceBear 扩展」「内部角色引擎」 */
   sourceLabel: string;
   movement: Exclude<MovementId, 'all'>;
   movementLabel: string;
@@ -54,8 +71,8 @@ export interface SvgStylePlugin<TOptions extends Record<string, unknown> = Recor
   isCustomExtension?: boolean;
   /** 向后兼容的历史别名：保留运行时渲染能力，但不作为新入口展示 */
   deprecatedAlias?: boolean;
-  /** 实际运行时风格渲染内核（遵循 { meta, schema, create } 标准协议） */
-  styleModule: Style<TOptions>;
+  /** 实际运行时矢量生成器内核（遵循 @vectorkit/vector-core VectorGenerator 协议） */
+  styleModule: VectorGenerator<TOptions>;
   /** 工程化代码导出配置（缺省时由适配器按包名自动推导） */
   codeExport?: SvgStyleCodeExportConfig;
 }
@@ -65,7 +82,7 @@ export interface SvgStylePlugin<TOptions extends Record<string, unknown> = Recor
  */
 export interface StyleRuntimeBundle {
   id: SvgStyleId;
-  style: Style<Record<string, unknown>>;
-  meta: StyleMeta;
-  schema: StyleSchema;
+  style: VectorGenerator<Record<string, unknown>>;
+  meta: VectorMeta;
+  schema: VectorSchema;
 }

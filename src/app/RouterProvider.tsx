@@ -1,4 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
+import { POETIC_SEEDS } from '../data/stylesCatalog';
+import { resolveCharacterConfigFromStyleId } from '../features/character/characterLabels';
 import {
   getCharacterEnginePlugins,
   getStylePlugin,
@@ -6,8 +8,6 @@ import {
   hasStylePlugin,
   isCharacterEngineStyleId,
 } from '../lib/styleEngine';
-import { POETIC_SEEDS } from '../data/stylesCatalog';
-import { resolveCharacterConfigFromStyleId } from '../features/character/characterLabels';
 import type { AvatarRenderState, CharacterStyleId, SvgStyleId } from '../types/avatar';
 import type { AppPage, AppRoute } from '../types/navigation';
 
@@ -21,6 +21,9 @@ interface RouterContextValue {
   toggleCharacterLock: (traitKey: string) => void;
   setCharacterLock: (traitKey: string, locked: boolean) => void;
   clearCharacterLocks: () => void;
+  isCommandPaletteOpen: boolean;
+  openCommandPalette: () => void;
+  closeCommandPalette: () => void;
   navigate: (next: AppRoute) => void;
   openStyleMonograph: (styleId: SvgStyleId, seed?: string) => void;
   openInStudio: (styleId: SvgStyleId, seed?: string, presetState?: AvatarRenderState) => void;
@@ -35,19 +38,19 @@ interface RouterContextValue {
 const RouterContext = createContext<RouterContextValue | null>(null);
 
 export function createInitialStudioState(
-  styleId: SvgStyleId = 'lorelei',
+  styleId: SvgStyleId = 'coutureCroquis',
   seed?: string
 ): AvatarRenderState {
   const studioPool = getUniversalStudioPlugins().all;
   const matched = getStylePlugin(styleId);
   const entry =
-    matched && matched.source !== 'character-engine'
+    matched && matched.source !== 'character-kit'
       ? matched
-      : getStylePlugin('lorelei') ?? studioPool[0];
+      : getStylePlugin('coutureCroquis') ?? studioPool[0];
   return {
     styleId: entry.id,
     core: {
-      seed: seed || entry.recommendedSeeds[0] || 'Matisse-Blue',
+      seed: seed || entry.recommendedSeeds[0] || 'Runway-2026',
       flip: false,
       rotate: 0,
       scale: 100,
@@ -95,7 +98,7 @@ export function createInitialCharacterState(
 
 function parseHashRoute(): AppRoute {
   const raw = window.location.hash.replace(/^#/, '');
-  if (!raw || raw === '/') return { page: 'character', styleId: 'characterModern' };
+  if (!raw || raw === '/' || raw === '/explore') return { page: 'explore' };
 
   const [pathPart, queryPart] = raw.split('?');
   const segments = pathPart.split('/').filter(Boolean);
@@ -106,6 +109,7 @@ function parseHashRoute(): AppRoute {
   const second = segments[1] as SvgStyleId | undefined;
   const validStyle = second && hasStylePlugin(second) ? second : undefined;
 
+  if (first === 'explore') return { page: 'explore' };
   if (first === 'character') {
     const charStyle =
       validStyle && isCharacterEngineStyleId(validStyle) ? validStyle : 'characterModern';
@@ -115,43 +119,42 @@ function parseHashRoute(): AppRoute {
     if (validStyle && isCharacterEngineStyleId(validStyle)) {
       return { page: 'character', styleId: validStyle, seed };
     }
-    return { page: 'studio', styleId: validStyle ?? 'lorelei', seed };
+    return { page: 'studio', styleId: validStyle ?? 'coutureCroquis', seed };
   }
   if (first === 'monograph' && validStyle) {
     return { page: 'monograph', styleId: validStyle, seed };
   }
-  if (first === 'architecture') {
-    return { page: 'architecture' };
-  }
-  if (first === 'archive') {
-    return { page: 'archive' };
-  }
-  return { page: 'character', styleId: 'characterModern' };
+  if (first === 'architecture') return { page: 'architecture' };
+  if (first === 'archive') return { page: 'archive' };
+  return { page: 'explore' };
 }
 
 function serializeHashRoute(route: AppRoute): string {
   const query = route.seed ? `?seed=${encodeURIComponent(route.seed)}` : '';
   switch (route.page) {
+    case 'explore':
+      return '#/explore';
     case 'character':
       return `#/character/${route.styleId ?? 'characterModern'}${query}`;
     case 'studio':
-      return `#/studio/${route.styleId ?? 'lorelei'}${query}`;
+      return `#/studio/${route.styleId ?? 'coutureCroquis'}${query}`;
     case 'monograph':
-      return `#/monograph/${route.styleId ?? 'lorelei'}${query}`;
+      return `#/monograph/${route.styleId ?? 'coutureCroquis'}${query}`;
     case 'architecture':
       return '#/architecture';
     case 'archive':
       return '#/archive';
     default:
-      return '#/';
+      return '#/explore';
   }
 }
 
 export function RouterProvider({ children }: { children: ReactNode }) {
   const [route, setRoute] = useState<AppRoute>(() => parseHashRoute());
+  const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
   const [activeStudioState, setActiveStudioState] = useState<AvatarRenderState>(() =>
     createInitialStudioState(
-      route.styleId && !isCharacterEngineStyleId(route.styleId) ? route.styleId : 'lorelei',
+      route.styleId && !isCharacterEngineStyleId(route.styleId) ? route.styleId : 'coutureCroquis',
       route.page === 'studio' ? route.seed : undefined
     )
   );
@@ -162,6 +165,17 @@ export function RouterProvider({ children }: { children: ReactNode }) {
     )
   );
   const [characterLockedTraits, setCharacterLockedTraits] = useState<string[]>([]);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setIsCommandPaletteOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   useEffect(() => {
     const onHashChange = () => {
@@ -191,6 +205,9 @@ export function RouterProvider({ children }: { children: ReactNode }) {
     window.location.hash = serializeHashRoute(next);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
+
+  const openCommandPalette = useCallback(() => setIsCommandPaletteOpen(true), []);
+  const closeCommandPalette = useCallback(() => setIsCommandPaletteOpen(false), []);
 
   const toggleCharacterLock = useCallback((traitKey: string) => {
     setCharacterLockedTraits((prev) =>
@@ -305,6 +322,9 @@ export function RouterProvider({ children }: { children: ReactNode }) {
         toggleCharacterLock,
         setCharacterLock,
         clearCharacterLocks,
+        isCommandPaletteOpen,
+        openCommandPalette,
+        closeCommandPalette,
         navigate,
         openStyleMonograph,
         openInStudio,

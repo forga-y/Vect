@@ -1,9 +1,9 @@
 import { useMemo } from 'react';
 import { renderPluginAvatar, renderPluginFromState } from '../lib/styleEngine';
-import type { AvatarRenderState, DiceBearStyleId } from '../types/avatar';
+import type { AvatarRenderState, SvgStyleId } from '../types/avatar';
 
 interface AvatarCanvasProps {
-  styleId?: DiceBearStyleId;
+  styleId?: SvgStyleId;
   seed?: string;
   backgroundColor?: string[];
   state?: AvatarRenderState;

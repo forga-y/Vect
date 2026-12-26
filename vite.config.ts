@@ -31,8 +31,17 @@ export default defineConfig(() => {
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),
-        '@character-engine': path.resolve(__dirname, 'packages/character-engine/src/index.ts'),
-        '@character-data': path.resolve(__dirname, 'packages/character-data/src/index.ts'),
+        '@vectorkit/vector-core': path.resolve(__dirname, 'packages/vector-core/src/index.ts'),
+        '@vectorkit/character-kit': path.resolve(__dirname, 'packages/character-kit/src/index.ts'),
+        '@vectorkit/style-characters': path.resolve(__dirname, 'packages/style-characters/src/index.ts'),
+        '@vectorkit/style-illustrations': path.resolve(__dirname, 'packages/style-illustrations/src/index.ts'),
+        '@vectorkit/style-icons': path.resolve(__dirname, 'packages/style-icons/src/index.ts'),
+        '@vectorkit/style-patterns': path.resolve(__dirname, 'packages/style-patterns/src/index.ts'),
+        '@vectorkit/style-scenes': path.resolve(__dirname, 'packages/style-scenes/src/index.ts'),
+        '@vectorkit/style-badges': path.resolve(__dirname, 'packages/style-badges/src/index.ts'),
+        '@vectorkit/style-pixel': path.resolve(__dirname, 'packages/style-pixel/src/index.ts'),
+        '@vectorkit/style-diagrams': path.resolve(__dirname, 'packages/style-diagrams/src/index.ts'),
+        '@vectorkit/adapter-dicebear': path.resolve(__dirname, 'packages/adapter-dicebear/src/index.ts'),
       },
     },
     server: {

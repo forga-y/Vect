@@ -2,8 +2,8 @@ import { BookmarkPlus, Check, Dices, Download, Eye, ImageDown, Mouse, RotateCcw 
 import { useEffect, useRef } from 'react';
 import { AvatarCanvas } from '../../components/AvatarCanvas';
 import { Tooltip } from '../../components/Tooltip';
-import type { CharacterFramingId, PoseId, RenderMode } from '@character-engine';
-import { STANDARD_CHARACTER_POSES } from '@character-data';
+import type { CharacterFramingId, PoseId, RenderMode } from '@vectorkit/character-kit';
+import { STANDARD_CHARACTER_POSES } from '@vectorkit/style-characters';
 import type { AvatarCoreOptions, AvatarRenderState, CuratedStyleEntry } from '../../types/avatar';
 import { downloadPngFile, downloadSvgFile } from '../../utils/export';
 import { POSE_LABELS } from './characterLabels';

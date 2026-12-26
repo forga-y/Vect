@@ -1,5 +1,5 @@
-import type { RenderMode } from '@character-engine';
-import { ALL_CHARACTER_HAIRS, type CharacterProfileConfig } from '@character-data';
+import type { RenderMode } from '@vectorkit/character-kit';
+import { ALL_CHARACTER_HAIRS, type CharacterProfileConfig } from '@vectorkit/style-characters';
 import { CharacterSwatchRow } from '../CharacterSwatchRow';
 import { HAIR_LABELS } from '../characterLabels';
 import { TraitChoiceGrid } from '../TraitChoiceGrid';

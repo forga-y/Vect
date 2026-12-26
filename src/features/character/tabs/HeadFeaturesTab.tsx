@@ -1,5 +1,5 @@
-import type { RenderMode } from '@character-engine';
-import type { CharacterProfileConfig } from '@character-data';
+import type { RenderMode } from '@vectorkit/character-kit';
+import type { CharacterProfileConfig } from '@vectorkit/style-characters';
 import { CharacterSwatchRow } from '../CharacterSwatchRow';
 import {
   BROW_LABELS,

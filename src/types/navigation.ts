@@ -1,14 +1,15 @@
-import type { DiceBearStyleId } from './avatar';
+import type { SvgStyleId } from './avatar';
 
 export type AppPage =
-  | 'character'
+  | 'explore'
   | 'studio'
+  | 'character'
   | 'monograph'
   | 'architecture'
   | 'archive';
 
 export interface AppRoute {
   page: AppPage;
-  styleId?: DiceBearStyleId;
+  styleId?: SvgStyleId;
   seed?: string;
 }

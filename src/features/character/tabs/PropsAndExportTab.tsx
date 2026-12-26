@@ -1,9 +1,9 @@
 import { Check, Code2, Copy } from 'lucide-react';
-import type { RenderMode } from '@character-engine';
+import type { RenderMode } from '@vectorkit/character-kit';
 import {
   ALL_CHARACTER_ACCESSORIES,
   type CharacterProfileConfig,
-} from '@character-data';
+} from '@vectorkit/style-characters';
 import { CharacterSwatchRow } from '../CharacterSwatchRow';
 import { ACCESSORY_LABELS } from '../characterLabels';
 import { TraitChoiceGrid } from '../TraitChoiceGrid';
@@ -115,7 +115,7 @@ export function PropsAndExportTab({
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2 text-sm font-medium text-[#121210]">
             <Code2 className="w-4 h-4 text-[#1D4ED8]" aria-hidden="true" />
-            <span>工程调用片段（@character-engine + @character-data）</span>
+            <span>工程调用片段（@vectorkit/character-kit + @vectorkit/style-characters）</span>
           </div>
           <button
             type="button"

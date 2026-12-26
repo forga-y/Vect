@@ -15,7 +15,7 @@
 - **工程边界**：
   - DiceBear 本质上是**头像切片叠加引擎**，无法直接解决全身比例变形、肢体关节联动、穿衣遮挡与手持器物对齐。
 - **对本项目的落地**：
-  - 保留与 `@dicebear/core` 的兼容壳（`createCharacterStyleFromSubStyle`），但核心计算由独立无 UI 引擎 `@character-engine` 承担。
+  - 保留与 `@dicebear/core` 的兼容壳（`createCharacterStyleFromSubStyle`），但核心计算由独立无 UI 引擎 `@vectorkit/character-kit` 承担。
 
 ### 2. Open Peeps & Humaaans：人物部件颗粒度与混搭一致性
 - **核心经验**：
@@ -54,7 +54,7 @@
 在扩展更多新风格与更灵活的姿势/换装前，审视当前代码发现以下 5 个必须在底层提前解决的隐患：
 
 1. **核心引擎存在硬编码资产 ID 与封闭类型联合**：
-   - `packages/character-engine/src/types/index.ts` 中写死了所有发型/服饰/配件枚举；
+   - `packages/character-kit/src/types/index.ts` 中写死了所有发型/服饰/配件枚举；
    - `layers/order.ts` 中硬编码了 `NECK_PENDANT_IDS` 与 `HANDHELD_PROP_IDS`。新增风格加一把折扇或佩剑就得改引擎代码。
 2. **姿态计算与姿态配置耦合**：
    - `getPoseRig` 内部用 `switch` 硬编码姿势坐标，不利于按风格扩展专属动作库或通过 JSON 配置注册新动作。
